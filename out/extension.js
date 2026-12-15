@@ -7,7 +7,7 @@ const { validateDocument } = require("./src/validation");
 const { provideCompletionItems } = require("./src/autocomplete");
 const { createHoverProvider } = require("./src/hoverProvider");
 const { formatRainmeterFile } = require("./src/formatter");
-const { openLogViewerPanel } = require("./src/logViewer");
+const { openLogViewerPanel, changeLogPath } = require("./src/logViewer");
 const { createFoldingProvider } = require("./src/sectionFoldingProvider");
 
 /**
@@ -118,7 +118,7 @@ function activate(context) {
     99
   );
   logButton.text = `📄 Rainmeter Logs`;
-  logButton.tooltip = "Open Rainmeter.log Viewer";
+  logButton.tooltip = "Open Rainmeter Logs";
   logButton.command = "rainSyntax.openLogViewer";
   logButton.show();
   context.subscriptions.push(logButton);
@@ -132,6 +132,12 @@ function activate(context) {
     }
   );
   context.subscriptions.push(logCommand);
+
+  const logPathCommand = vscode.commands.registerCommand(
+    "rainSyntax.changeLogPath",
+    () => changeLogPath(context)
+  );
+  context.subscriptions.push(logPathCommand);
 }
 
 function deactivate() {}

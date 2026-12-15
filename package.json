@@ -45,6 +45,11 @@
         "command": "rainSyntax.openLogViewer",
         "title": "View Rainmeter Logs",
         "category": "RainSyntax"
+      },
+      {
+        "command": "rainSyntax.changeLogPath",
+        "title": "Change Rainmeter Log Path",
+        "category": "RainSyntax"
       }
     ],
     "configuration": {
