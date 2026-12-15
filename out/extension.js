@@ -1,5 +1,5 @@
 const vscode = require("vscode");
-const { colorProvider } = require("./src/colorFunctions");
+const { colorProvider, colorSelector } = require("./src/colorFunctions");
 const { autoRefresh } = require("./src/autorefresh");
 const { registerRainmeterCommands } = require("./src/settings");
 const { setupSettingsCommand } = require("./src/webviewContent");
@@ -40,7 +40,9 @@ function activate(context) {
   );
 
   context.subscriptions.push(diagnosticsCollection);
-  vscode.languages.registerColorProvider(colorProvider);
+  context.subscriptions.push(
+    vscode.languages.registerColorProvider(colorSelector, colorProvider)
+  );
   autoRefresh(context);
   registerRainmeterCommands(context);
   setupSettingsCommand(context);
