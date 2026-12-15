@@ -77,13 +77,6 @@
         }
       }
     },
-    "themes": [
-      {
-        "label": "RainSyntax Theme",
-        "uiTheme": "vs-dark",
-        "path": "./themes/RainSyntax Theme.json"
-      }
-    ],
     "languages": [
       {
         "id": "rainmeter",

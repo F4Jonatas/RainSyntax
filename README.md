@@ -1,6 +1,6 @@
 # **RainSyntax for Visual Studio Code 💧**
 
-RainSyntax  is a powerful VS Code extension tailored for Rainmeter enthusiasts, providing an intuitive environment that streamlines skin creation, reduces errors, and boosts productivity by offering tools specifically designed for Rainmeter's unique scripting needs. It provides syntax highlighting, code snippets, autorefresh skin, gui settings for customize, hover information on text, autocompletion, validation, color-picker provider, code format and a sleek theme to enhance your Rainmeter skin development experience.
+RainSyntax  is a powerful VS Code extension tailored for Rainmeter enthusiasts, providing an intuitive environment that streamlines skin creation, reduces errors, and boosts productivity by offering tools specifically designed for Rainmeter's unique scripting needs. It provides syntax highlighting, code snippets, autorefresh skin, gui settings for customize, hover information on text, autocompletion, validation, color-picker provider, and code format to enhance your Rainmeter skin development experience.
 
 ## Features 🚀
 
@@ -12,7 +12,6 @@ RainSyntax  is a powerful VS Code extension tailored for Rainmeter enthusiasts, 
 * **Code Formatter**: Format your `.ini`, `.inc`, or `.nek` files with built-in validation to maintain clean and organized code.
 * **Validation Checks**: Implement various validation checks to ensure your code adheres to Rainmeter standards and best practices.
 * **Customizable Settings**: Utilize a webview GUI for easy customization of settings, allowing for a personalized development environment.
-* **RainSyntax Theme**: Enjoy a custom theme designed for a visually appealing and distraction-free coding experience.
 * **Enhanced Productivity**: Optimized for seamless Rainmeter skin development, this tool boosts your productivity and efficiency.
 
 ### Syntax Highlighting 📊
@@ -24,7 +23,6 @@ The ******Syntax Highlighting****** feature is an essential tool for Rainmeter d
 - **Enhanced Readability**: Different colors and styles are applied to various syntax elements, making it easier to scan and understand your code at a glance. This is particularly useful in complex configurations where multiple elements are present.
 - **Error Detection**: By highlighting syntax errors or inconsistencies, this feature allows you to spot potential issues before running your skins. This proactive approach can save time and reduce frustration during development.
 - **Familiarity with Syntax**: For both new and experienced developers, syntax highlighting reinforces the structure and rules of Rainmeter coding. This can be especially beneficial for those who are still learning the intricacies of the language.
-- **Customizable Themes**: Users can choose from different color schemes or create their own, allowing for a personalized coding environment that suits individual preferences and reduces eye strain during long coding sessions.
 
 ### Code Snippets 📝
 
@@ -103,16 +101,6 @@ The **Customizable Settings** feature allows Rainmeter developers to tailor the 
 - **Customizable Refresh Options**: Choose whether to refresh all skins or only specific ones. This allows you to focus on particular projects without disrupting others, making your development process more efficient.
 - **Rainmeter Path Configuration**: Set the path to your Rainmeter installation, ensuring that the Auto-Refresh feature works seamlessly with your setup. This is crucial for users with non-standard installation locations or multiple Rainmeter versions.
 
-### RainSyntax Theme
-
-The **RainSyntax Theme** feature provides a visually appealing and distraction-free coding environment specifically designed for Rainmeter developers. This custom theme enhances the overall user experience by offering a clean and organized interface that promotes focus and productivity.
-
-###### Key Benefits:
-
-- **Aesthetic Appeal**: The RainSyntax Theme features a modern and attractive design, incorporating a harmonious color palette that is easy on the eyes. This helps reduce visual fatigue during long coding sessions.
-- **Enhanced Readability**: Thoughtfully chosen font styles and sizes improve text clarity, making it easier to read and understand your code. Syntax highlighting is also optimized to ensure that key elements stand out effectively.
-- **Distraction-Free Environment**: The theme minimizes unnecessary visual clutter, allowing you to concentrate on your coding tasks without distractions. This is particularly beneficial for developers who prefer a streamlined workspace.
-
 # Settings 🛠️
 
 #### Modern Method
@@ -175,11 +163,6 @@ This feature provides a clear and structured visual representation of your Rainm
 </div>
 
 
-### RainSyntax Theme
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/NSTechBytes/Projects-Templates/refs/heads/main/VSCODE-EXTENSIONS/rainsyntax/Theme.png" alt="Tooltip Lite Preview" width="680" height="380">
-</div>
   
 ---
 
