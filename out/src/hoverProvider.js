@@ -1,4 +1,12 @@
+/*
+ * SPDX-License-Identifier: GPL-2.0-only AND MIT
+ *
+ * Copyright (c) 2024 NS Tech Bytes (MIT, original work)
+ * Copyright (C) 2026 F4Jonatas (GPL-2.0-only, modifications)
+ */
+
 const vscode = require("vscode");
+const { provideSdocHover } = require("./sdocTags");
 
 const keysDescription = {
   "[Rainmeter]":
@@ -575,6 +583,11 @@ const actiondescriptions = {
 function createHoverProvider() {
   return {
     provideHover(document, position, token) {
+		const sdocHover = provideSdocHover(document, position);
+		if (sdocHover) {
+			return sdocHover;
+		}
+
       const range = document.getWordRangeAtPosition(
         position,
         /[A-Za-z0-9_\[\]\.#\!\-]+/
