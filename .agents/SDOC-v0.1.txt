@@ -1,0 +1,821 @@
+================================================================================
+                         RDOC — ESPECIFICAÇÃO v0.1
+              Sistema de Documentação para Skins Rainmeter
+================================================================================
+Autor:    (definir)
+Licença:  (definir — sugestão: GPL v2.0, alinhada ao RainJIT)
+Status:   Draft / Proposta
+Data:     (definir)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+1. VISÃO GERAL
+--------------------------------------------------------------------------------
+
+O RDoc é uma convenção de comentários para skins Rainmeter (.ini) inspirada em
+Doxygen, JSDoc, LDoc e Javadoc. Seu objetivo é triplo:
+
+  (a) Tornar o código autoexplicativo para humanos que abrem o .ini.
+  (b) Permitir extração automatizada (futura CLI "rdoc build") para gerar
+      HTML/Markdown com índice de seções, tabela de opções e grafo de
+      dependências.
+  (c) Padronizar a documentação de skins da comunidade RainJIT/RadioNet.
+
+O RDoc NÃO substitui a documentação oficial do Rainmeter. Ele a complementa,
+documentando o que é específico da SUA skin: papel de cada seção, relações
+entre measures/meters, decisões de design, dívidas técnicas.
+
+
+--------------------------------------------------------------------------------
+2. PRINCÍPIOS DE DESIGN
+--------------------------------------------------------------------------------
+
+2.1. Comentários são comentários
+     Tudo começa com ";" (ponto e vírgula), o delimitador de comentário do
+     Rainmeter. O RDoc é 100% compatível com o parser do Rainmeter: nenhuma
+     tag quebra a skin.
+
+2.2. Bloco antes da seção, opções dentro dela
+     O bloco @section precede a linha "[NomeDaSecao]". Os blocos @option vêm
+     DEPOIS da seção, intercalados com as linhas Key=Value que documentam.
+
+2.3. Uma tag por linha
+     Facilita parsing por regex e leitura humana. Evite múltiplas tags na
+     mesma linha.
+
+2.4. @brief é obrigatório; o resto é opcional
+     Toda seção deve ter pelo menos @section + @brief. Quanto mais tags,
+     mais rica a documentação — mas não invente tags sem necessidade.
+
+2.5. Hierarquia: Skin → Seção → Opção
+     A ferramenta de extração deve reconstruir essa árvore. Por isso a
+     distinção clara entre tags de seção e tags de opção é fundamental.
+
+2.6. Sem duplicação de informação oficial
+     Não copie a descrição de "FftSize" da doc oficial do Rainmeter. Em vez
+     disso, diga COMO o seu skin usa aquela opção (ex.: "FftSize = #FFTSize#,
+     definido em settings.inc; ver @todo em [measureAudio]").
+
+
+--------------------------------------------------------------------------------
+3. ESTRUTURA DE UM ARQUIVO DOCUMENTADO
+--------------------------------------------------------------------------------
+
+; ===== CABEÇALHO DO ARQUIVO =====
+; (opcional) bloco @file com metadados globais do .ini
+;-------------------------------------------------------------------------------
+
+[lua]
+; ... sem documentação RDoc aqui (bloco curto, ver seção 5.6) ...
+
+
+;-------------------------------------------------------------------------------
+; @section       measureAudio
+; @brief         ...
+; @description   ...
+; ... demais tags de seção ...
+;-------------------------------------------------------------------------------
+[measureAudio]
+; @option Measure
+; @type string
+; @description ...
+Measure = AudioLevel
+
+; @option Port
+; @type string
+; @default output
+; @description ...
+Port = output
+
+
+--------------------------------------------------------------------------------
+4. TAGS DE SEÇÃO (bloco que precede "[NomeDaSecao]")
+--------------------------------------------------------------------------------
+
+Todas as tags abaixo são OPCIONAIS, exceto @section e @brief. A ordem sugerida
+é a ordem em que aparecem aqui — ferramentas devem aceitar qualquer ordem.
+
+--------------------------------------------------------------------------------
+4.1. @section
+--------------------------------------------------------------------------------
+SINTAXE:   ; @section NomeDaSecao
+OBRIGATÓRIA: Sim
+VALOR:     string — o nome EXATO da seção, sem colchetes.
+USO:       Marca o início de um bloco de documentação de seção.
+EXEMPLO:   ; @section measureAudio
+NOTAS:     Deve bater com o cabeçalho "[measureAudio]" que vem abaixo.
+           Ferramentas usam isso para associar o bloco à seção real.
+
+--------------------------------------------------------------------------------
+4.2. @brief
+--------------------------------------------------------------------------------
+SINTAXE:   ; @brief Texto curto
+OBRIGATÓRIA: Sim
+VALOR:     string — UMA linha, de preferência UMA frase (<= ~100 caracteres).
+USO:       Resumo executivo. Aparece em índices, listagens, tooltips e
+           visões gerais onde o espaço é limitado.
+EXEMPLO:   ; @brief Measure "pai" que captura o áudio de saída e executa a FFT.
+NOTAS:     NÃO use ponto final? Use. Termine com ponto.
+           NÃO quebre em várias linhas — isso é papel do @description.
+           NÃO duplique o @description aqui.
+
+--------------------------------------------------------------------------------
+4.3. @description
+--------------------------------------------------------------------------------
+SINTAXE:   ; @description Texto livre (pode ocupar várias linhas)
+OBRIGATÓRIA: Não (mas altamente recomendada)
+VALOR:     string — vários parágrafos permitidos.
+USO:       Explicação detalhada: papel da seção no skin, como se conecta a
+           outras seções, decisões de design, limitações, comportamento em
+           runtime.
+EXEMPLO:   ; @description Esta measure abre o dispositivo de áudio padrão...
+           ;              ...resultado é dividido em Bands bandas...
+NOTAS:     Continue linhas com ";" e alinhe com espaços para legibilidade.
+           NÃO use @description para listar opções — isso é papel de @option.
+
+--------------------------------------------------------------------------------
+4.4. @kind
+--------------------------------------------------------------------------------
+SINTAXE:   ; @kind Meter | Measure | Plugin | System | Variables | Group
+OBRIGATÓRIA: Recomendada (para ferramentas de índice)
+VALOR:     enum — um dos valores acima.
+USO:       Classifica a seção em uma categoria de primeiro nível.
+EXEMPLO:   ; @kind Measure
+NOTAS:     "System" = seções [Rainmeter], [Metadata].
+           "Variables" = seção [Variables].
+           "Group" = seção sintética (não existe no .ini) para agrupar
+           logicalmente várias seções (ex.: "Controles de player").
+
+--------------------------------------------------------------------------------
+4.5. @subkind
+--------------------------------------------------------------------------------
+SINTAXE:   ; @subkind Shape | String | Image | AudioLevel | NowPlaying | RainJIT | ...
+OBRIGATÓRIA: Não
+VALOR:     string — o tipo específico dentro do @kind.
+USO:       Refina a classificação. Para @kind Meter, é o tipo de meter
+           (Shape, String, Image, Bar, ...). Para @kind Measure, é o tipo
+           de measure (AudioLevel, NowPlaying, ...).
+EXEMPLO:   ; @subkind Shape
+NOTAS:     Use o nome EXATO do valor de "Measure=" ou do tipo de meter.
+
+--------------------------------------------------------------------------------
+4.6. @role
+--------------------------------------------------------------------------------
+SINTAXE:   ; @role Produtor | Consumidor | Engine | Visual | Híbrido | ...
+OBRIGATÓRIA: Não
+VALOR:     string descritivo — papel no fluxo de dados do skin.
+USO:       Ajuda a entender o grafo de dados: quem gera, quem consome, quem
+           apenas visualiza.
+EXEMPLO:   ; @role Produtor (fonte de dados para measures filhas)
+NOTAS:     Não é um enum fechado. Sugestões: Produtor, Consumidor,
+           Engine, Visual, Controlador, Container.
+
+--------------------------------------------------------------------------------
+4.7. @parent
+--------------------------------------------------------------------------------
+SINTAXE:   ; @parent NomeDaSecaoPai
+OBRIGATÓRIA: Apenas em measures filhas (que têm "Parent=")
+VALOR:     string — nome da seção pai, SEM colchetes.
+USO:       Documenta a relação Parent= do Rainmeter.
+EXEMPLO:   ; @parent measureAudio
+NOTAS:     Deve bater com o valor de "Parent=" na opção.
+
+--------------------------------------------------------------------------------
+4.8. @children
+--------------------------------------------------------------------------------
+SINTAXE:   ; @children nome1, nome2, nome3
+OBRIGATÓRIA: Não
+VALOR:     lista separada por vírgula — nomes de seções, sem colchetes.
+USO:       Inverso de @parent. Lista quem depende desta seção.
+EXEMPLO:   ; @children band1, band2, band3, band4, band5
+NOTAS:     Facilita gerar o grafo de dependências sem precisar ler todas as
+           seções. Ferramentas podem validar consistência com @parent.
+
+--------------------------------------------------------------------------------
+4.9. @container
+--------------------------------------------------------------------------------
+SINTAXE:   ; @container NomeDoContainer
+OBRIGATÓRIA: Apenas em meters que usam "Container="
+VALOR:     string — nome da seção container, sem colchetes.
+USO:       Documenta a relação Container= do Rainmeter.
+EXEMPLO:   ; @container image-container
+NOTAS:     Deve bater com o valor de "Container=".
+
+--------------------------------------------------------------------------------
+4.10. @depends
+--------------------------------------------------------------------------------
+SINTAXE:   ; @depends nome1, #VARIAVEL#, nome2
+OBRIGATÓRIA: Não
+VALOR:     lista separada por vírgula — seções (sem colchetes) e/ou
+           variáveis (com #).
+USO:       O que precisa existir/estar definido antes desta seção funcionar.
+EXEMPLO:   ; @depends measureAudio, #CENTER_Y#, #LobeW#
+NOTAS:     Diferente de @parent: @depends inclui VARIÁVEIS e dependências
+           indiretas. @parent é só a relação direta do Rainmeter.
+
+--------------------------------------------------------------------------------
+4.11. @provides
+--------------------------------------------------------------------------------
+SINTAXE:   ; @provides Texto descritivo
+OBRIGATÓRIA: Não
+VALOR:     string — o que esta seção expõe para outras.
+USO:       Responde "o que eu ganho ao usar esta seção?".
+EXEMPLO:   ; @provides FFT e níveis por banda para as measures filhas
+NOTAS:     Para measures, é o valor/banda. Para meters, é o visual. Para
+           containers, é o recorte.
+
+--------------------------------------------------------------------------------
+4.12. @update
+--------------------------------------------------------------------------------
+SINTAXE:   ; @update Texto descritivo
+OBRIGATÓRIA: Não (recomendada quando UpdateDivider != 1)
+VALOR:     string — como o UpdateDivider/UpdateRate afeta esta seção.
+USO:       Documenta comportamento temporal: quando atualiza, se é -1
+           (manual), se herda da skin, se é controlado por bang.
+EXEMPLO:   ; @update UpdateDivider=-1 (desenho controlado pelas paths dinâmicas)
+NOTAS:     Essencial para meters com UpdateDivider=-1, que parecem "bugs"
+           para quem lê o código.
+
+--------------------------------------------------------------------------------
+4.13. @related
+--------------------------------------------------------------------------------
+SINTAXE:   ; @related nome1, nome2
+OBRIGATÓRIA: Não
+VALOR:     lista separada por vírgula — seções relacionadas (irmãs, opostas,
+           alternativas), sem colchetes.
+USO:       Navegação cruzada. Diferente de @depends (que é hierárquico),
+           @related é associativo.
+EXEMPLO:   ; @related band2, band3, band4, band5
+NOTAS:     Útil para "ver também". Ferramentas podem gerar links bidirecionais.
+
+--------------------------------------------------------------------------------
+4.14. @since
+--------------------------------------------------------------------------------
+SINTAXE:   ; @since versão
+OBRIGATÓRIA: Não (recomendada)
+VALOR:     string — versão da skin em que a seção foi introduzida.
+USO:       Controle de versão da documentação.
+EXEMPLO:   ; @since 1.1
+NOTAS:     Deve bater com [Metadata] version= quando aplicável.
+
+--------------------------------------------------------------------------------
+4.15. @deprecated
+--------------------------------------------------------------------------------
+SINTAXE:   ; @deprecated Texto explicando a depreciação
+OBRIGATÓRIA: Não
+VALOR:     string — motivo + alternativa recomendada.
+USO:       Marca seção obsoleta que ainda existe por compatibilidade.
+EXEMPLO:   ; @deprecated Use [bandN] em vez desta; será removida em 2.0.
+NOTAS:     Ferramentas devem riscar/exibir aviso no HTML gerado.
+
+--------------------------------------------------------------------------------
+4.16. @todo
+--------------------------------------------------------------------------------
+SINTAXE:   ; @todo Texto da pendência
+OBRIGATÓRIA: Não
+VALOR:     string — dívida técnica, melhoria futura, bug conhecido.
+USO:       Manutenção. Ferramentas podem gerar uma lista consolidada de TODOs.
+EXEMPLO:   ; @todo Tornar FFTSize configurável em runtime.
+NOTAS:     Pode haver múltiplos @todo na mesma seção (um por linha).
+
+--------------------------------------------------------------------------------
+4.17. @example
+--------------------------------------------------------------------------------
+SINTAXE:   ; @example Texto ou snippet
+OBRIGATÓRIA: Não
+VALOR:     string ou bloco de código (comentado com ";").
+USO:       Exemplo mínimo de uso isolado da seção.
+EXEMPLO:   ; @example [band1] Parent=measureAudio Type=band BandIdx=0
+NOTAS:     Para exemplos multi-linha, use várias linhas ";" consecutivas
+           alinhadas. Ferramentas devem renderizar como bloco de código.
+
+--------------------------------------------------------------------------------
+4.18. @see
+--------------------------------------------------------------------------------
+SINTAXE:   ; @see URI ou referência
+OBRIGATÓRIA: Não
+VALOR:     URI (http/https) ou referência cruzada (ex.: "[body]").
+USO:       Links para documentação oficial do Rainmeter + referências internas.
+EXEMPLO:   ; @see https://docs.rainmeter.net/manual/measures/audiolevel/
+NOTAS:     Múltiplos @see permitidos (um por linha).
+           URIs devem ser validados por ferramentas (opcional).
+
+
+--------------------------------------------------------------------------------
+5. TAGS DE OPÇÃO (bloco que precede "Key=Value")
+--------------------------------------------------------------------------------
+
+Todas as tags abaixo são OPCIONAIS, exceto @option e @description. A ordem
+sugerida é a ordem em que aparecem aqui.
+
+--------------------------------------------------------------------------------
+5.1. @option
+--------------------------------------------------------------------------------
+SINTAXE:   ; @option NomeDaOpcao
+OBRIGATÓRIA: Sim (para documentar uma opção)
+VALOR:     string — o nome EXATO da chave (Key), sem "=".
+USO:       Marca o início do bloco de documentação de uma opção.
+EXEMPLO:   ; @option FftSize
+NOTAS:     Deve bater com a chave "FftSize=" que vem abaixo.
+           Uma opção pode ter várias linhas (ex.: Shape3..Shape22 agrupadas).
+
+--------------------------------------------------------------------------------
+5.2. @type
+--------------------------------------------------------------------------------
+SINTAXE:   ; @type string | number | formula | path | color | boolean | action | regex
+OBRIGATÓRIA: Recomendada
+VALOR:     enum — um dos valores acima.
+USO:       Especifica o tipo de dado esperado pela opção.
+EXEMPLO:   ; @type number (potência de 2)
+NOTAS:     Pode incluir parênteses com detalhe: "number (potência de 2)".
+           "formula" = expressão com variáveis (#...#) e operadores.
+           "path" = caminho de shape (rectangle/line/path).
+           "color" = RGB/RGBA (255,0,0,255).
+           "action" = bang (!Command).
+           "regex" = expressão regular (InlinePattern).
+
+--------------------------------------------------------------------------------
+5.3. @default
+--------------------------------------------------------------------------------
+SINTAXE:   ; @default ValorPadrão
+OBRIGATÓRIA: Não (apenas quando há default relevante)
+VALOR:     string — o valor padrão da opção na doc oficial do Rainmeter.
+USO:       Documenta o que acontece se a opção for omitida.
+EXEMPLO:   ; @default 4096
+NOTAS:     NÃO é o valor usado no SEU skin (esse está no Key=Value). É o
+           default do Rainmeter. Se o seu skin sobrescreve, isso fica
+           implícito no Key=Value.
+
+--------------------------------------------------------------------------------
+5.4. @description (em opção)
+--------------------------------------------------------------------------------
+SINTAXE:   ; @description Texto (pode ocupar várias linhas)
+OBRIGATÓRIA: Sim (para documentar uma opção)
+VALOR:     string.
+USO:       Explica o que a opção faz NO SEU SKIN e como usá-la.
+EXEMPLO:   ; @description Tamanho do bloco FFT. Maior = melhor resolução
+           ;              em Hz, mais CPU.
+NOTAS:     Mesma tag @description usada em seção, mas o CONTEXTO muda:
+           aqui ela descreve a opção, não a seção. Ferramentas distinguem
+           pelo bloco (após @option).
+
+--------------------------------------------------------------------------------
+5.5. @example (em opção)
+--------------------------------------------------------------------------------
+SINTAXE:   ; @example Key=Value
+OBRIGATÓRIA: Não
+VALOR:     string — exemplo de uso da opção.
+USO:       Mostra como ficaria a opção em uso.
+EXEMPLO:   ; @example FftSize=4096
+NOTAS:     Raramente necessário (o próprio Key=Value já é exemplo). Use
+           quando a opção aceitar múltiplos formatos ou valores especiais.
+
+--------------------------------------------------------------------------------
+5.6. @see (em opção)
+--------------------------------------------------------------------------------
+SINTAXE:   ; @see URI
+OBRIGATÓRIA: Não
+VALOR:     URI.
+USO:       Link para a doc oficial daquela opção específica.
+EXEMPLO:   ; @see https://docs.rainmeter.net/manual/measures/audiolevel/#FftSize
+NOTAS:     Prefira âncoras específicas (#FftSize) quando existirem.
+
+--------------------------------------------------------------------------------
+5.7. @deprecated (em opção)
+--------------------------------------------------------------------------------
+SINTAXE:   ; @deprecated Texto
+OBRIGATÓRIA: Não
+VALOR:     string.
+USO:       Marca opção obsoleta (ex.: renomeada em versão nova do Rainmeter).
+EXEMPLO:   ; @deprecated Substituída por FftSize em versões >= 4.0.
+NOTAS:     Mesma semântica do @deprecated de seção, aplicada a opções.
+
+
+--------------------------------------------------------------------------------
+6. CASOS ESPECIAIS
+--------------------------------------------------------------------------------
+
+6.1. Bloco @file (cabeçalho do arquivo .ini)
+--------------------------------------------------------------------------------
+SINTAXE:
+  ; @file     NomeDoArquivo.ini
+  ; @brief    Resumo do arquivo (1 linha).
+  ; @version  x.y
+  ; @author   Nome
+  ; @license  Licença
+  ; @see      URI ou arquivo relacionado
+  ; @todo     Pendências globais
+USO:       Metadados do arquivo como um todo. Opcional. Vem no topo do .ini.
+EXEMPLO:
+  ; @file     waves.ini
+  ; @brief    Visualizador de espectro de áudio estilo "lóbulos" (5 bandas).
+  ; @version  1.1
+  ; @author   F4Jonatas
+  ; @license  GPL v2.0
+
+6.2. Seções não documentadas
+--------------------------------------------------------------------------------
+Se uma seção é trivial (ex.: [lua] com 3 linhas), você pode omitir o bloco
+@section e apenas manter o código. Ferramentas devem tolerar isso e listar
+a seção como "não documentada" no relatório final.
+
+6.3. Opções agrupadas
+--------------------------------------------------------------------------------
+Quando várias opções têm o mesmo significado (ex.: Shape3..Shape22), use
+uma linha @option com intervalo:
+  ; @option Shape3..Shape22
+  ; @type path
+  ; @description 20 shapes = 5 lóbulos × 4 (Outer/Core × L/R)...
+Ferramentas devem expandir o intervalo no índice (Shape3, Shape4, ..., Shape22)
+ou listar como está — decisão da ferramenta.
+
+6.4. Fake Paths (placeholders)
+--------------------------------------------------------------------------------
+O seu script tem 20 "Fake Paths" (lobe1LOuter .. lobe5RCore) que existem só
+para declarar nomes. Documente como uma opção agrupada com @type path e
+@description explicando que são placeholders sobrescritos pelo Lua:
+  ; @option Fake Paths (lobe1LOuter .. lobe5RCore)
+  ; @type path
+  ; @description Placeholders (0,0 | lineTo 0,0,0,0) apenas para declarar
+  ;              os nomes que o Lua vai sobrescrever...
+  lobe1LOuter = 0,0 | lineTo 0,0,0,0
+
+6.5. Variáveis (#Nome#)
+--------------------------------------------------------------------------------
+A seção [Variables] é @kind Variables. Cada variável pode ser documentada
+com @option + @type (string|number|formula|color) + @description.
+NÃO use @default (variáveis não têm default do Rainmeter).
+
+6.6. Comentários NÃO-RDoc
+--------------------------------------------------------------------------------
+Comentários soltos (ex.: "; Lobe 1 (pink, cream core)") podem coexistir com
+o RDoc. Ferramentas devem ignorá-los (não começam com "@"). Use-os para
+notas inline curtas.
+
+6.7. Múltiplos @todo
+--------------------------------------------------------------------------------
+Permitido. Cada um em sua linha. Ferramentas devem agregar todos.
+  ; @todo Tornar FFTSize configurável em runtime.
+  ; @todo Extrair paleta de cores para #variables#.
+
+6.8. @example multi-linha
+--------------------------------------------------------------------------------
+Quando o exemplo for um snippet, use várias linhas ";" alinhadas:
+  ; @example
+  ;   [band1]
+  ;   Parent=measureAudio
+  ;   Type=band
+  ;   BandIdx=0
+Ferramentas devem detectar o bloco (linhas após @example sem nova tag)
+e renderizar como código.
+
+
+--------------------------------------------------------------------------------
+7. GRAMÁTICA FORMAL (EBNF SIMPLIFICADA)
+--------------------------------------------------------------------------------
+
+file            = { comment-block | section | raw-line } ;
+
+comment-block   = section-block | option-block | file-block | loose-comment ;
+
+section-block   = section-tag
+                  brief-tag
+                  [ description-tag ]
+                  [ kind-tag ]
+                  [ subkind-tag ]
+                  [ role-tag ]
+                  [ parent-tag ]
+                  [ children-tag ]
+                  [ container-tag ]
+                  [ depends-tag ]
+                  [ provides-tag ]
+                  [ update-tag ]
+                  [ related-tag ]
+                  [ since-tag ]
+                  [ deprecated-tag ]
+                  { todo-tag }
+                  [ example-tag ]
+                  { see-tag } ;
+
+section-tag     = ";" ws "@section" ws ident ;
+brief-tag       = ";" ws "@brief" ws text-line ;
+description-tag = ";" ws "@description" ws text { newline ";" ws text } ;
+kind-tag        = ";" ws "@kind" ws enum-kind ;
+subkind-tag     = ";" ws "@subkind" ws text ;
+role-tag        = ";" ws "@role" ws text ;
+parent-tag      = ";" ws "@parent" ws ident ;
+children-tag    = ";" ws "@children" ws ident { "," ws ident } ;
+container-tag   = ";" ws "@container" ws ident ;
+depends-tag     = ";" ws "@depends" ws (ident | var) { "," ws (ident | var) } ;
+provides-tag    = ";" ws "@provides" ws text ;
+update-tag      = ";" ws "@update" ws text ;
+related-tag     = ";" ws "@related" ws ident { "," ws ident } ;
+since-tag       = ";" ws "@since" ws version ;
+deprecated-tag  = ";" ws "@deprecated" ws text ;
+todo-tag        = ";" ws "@todo" ws text ;
+example-tag     = ";" ws "@example" ws [ text | example-block ] ;
+see-tag         = ";" ws "@see" ws (uri | ref) ;
+
+option-block    = option-tag
+                  [ type-tag ]
+                  [ default-tag ]
+                  description-tag-opt
+                  [ example-tag-opt ]
+                  { see-tag-opt }
+                  [ deprecated-tag-opt ]
+                  { todo-tag-opt } ;
+
+option-tag      = ";" ws "@option" ws (ident | ident-range) ;
+type-tag        = ";" ws "@type" ws enum-type [ ws "(" text ")" ] ;
+default-tag     = ";" ws "@default" ws value ;
+
+enum-kind       = "Meter" | "Measure" | "Plugin" | "System" | "Variables" | "Group" ;
+enum-type       = "string" | "number" | "formula" | "path" | "color"
+                | "boolean" | "action" | "regex" ;
+
+ident           = [A-Za-z_][A-Za-z0-9_-]* ;
+var             = "#" [A-Za-z_][A-Za-z0-9_]* "#" ;
+uri             = "http" "s?" "://" text ;
+ws              = " " { " " } ;
+text            = ? qualquer caractere exceto nova linha ? ;
+text-line       = text ;
+version         = digit { digit | "." } ;
+
+
+--------------------------------------------------------------------------------
+8. REGRAS DE VALIDAÇÃO (para ferramentas "rdoc lint")
+--------------------------------------------------------------------------------
+
+8.1.  @section DEVE bater com o cabeçalho "[Nome]" seguinte.
+8.2.  @brief DEVE ser uma linha (sem quebra) e terminar com "." ou "?".
+8.3.  @parent DEVE bater com "Parent=" na seção, se presente.
+8.4.  @container DEVE bater com "Container=" na seção, se presente.
+8.5.  @children DEVE ser consistente com @parent das seções filhas.
+8.6.  @depends: cada ident DEVE existir como seção; cada #var# DEVE existir
+      em [Variables] ou em algum .inc incluído.
+8.7.  @type DEVE ser um dos enums (ou "enum (detalhe)").
+8.8.  @default DEVE existir apenas em opções (não em variáveis).
+8.9.  @option DEVE bater com uma chave "Key=" (ou "Key=" dentro de range).
+8.10. @see DEVE ser URI válida (se começar com http) ou "[secao]" (ref).
+8.11. @since DEVE ser <= [Metadata] version=.
+8.12. @deprecated DEVE vir acompanhada de alternativa recomendada.
+8.13. Blocos @section e @option NÃO devem se sobrepor (uma opção pertence
+      à última @section vista).
+8.14. Tags desconhecidas (começando com "@" e não listadas aqui) DEVEM gerar
+      warning, não erro.
+8.15. Linhas em branco entre tags são permitidas e ignoradas.
+
+
+--------------------------------------------------------------------------------
+9. SAÍDA ESPERADA DE UMA FERRAMENTA ("rdoc build")
+--------------------------------------------------------------------------------
+
+9.1.  docs/index.html
+      - Lista de arquivos .ini documentados.
+      - Metadados @file de cada um.
+      - Estatísticas: nº de seções, nº de opções, nº de TODOs, cobertura.
+
+9.2.  docs/<arquivo>.html
+      - Sumário executivo: @brief de cada seção, agrupado por @kind.
+      - Grafo de dependências (Mermaid ou SVG): setas @parent → @children,
+        @depends, @related.
+      - Detalhe por seção: bloco @section completo + tabela de opções
+        (@option, @type, @default, @description) + exemplos + links @see.
+      - Seção "TODOs" consolidada.
+      - Seção "Deprecados" consolidada.
+
+9.3.  docs/options-index.html
+      - Índice global de todas as opções (busca por "Key=").
+      - Colunas: Opção, Tipo, Seção, Arquivo, Descrição (brief).
+
+9.4.  docs/graph.svg
+      - Grafo de dependências da skin inteira.
+      - Nós coloridos por @kind (Measure=azul, Meter=verde, Plugin=laranja,
+        System=cinza, Variables=amarelo).
+      - Arestas: @parent (sólida), @depends (tracejada), @related (pontilhada).
+
+9.5.  docs/lint-report.txt
+      - Violações das regras da seção 8.
+      - Formato: arquivo:linha: regra: mensagem.
+
+9.6.  CLI sugerida
+      $ rdoc build skin.ini -o docs/
+      $ rdoc lint  skin.ini
+      $ rdoc graph skin.ini -o graph.svg
+      $ rdoc list  skin.ini --kind=Measure
+
+
+--------------------------------------------------------------------------------
+10. EXEMPLO MÍNIMO COMPLETO (arquivo waves.ini documentado)
+--------------------------------------------------------------------------------
+
+; @file     waves.ini
+; @brief    Visualizador de espectro de áudio (5 bandas, lóbulos simétricos).
+; @version  1.1
+; @author   F4Jonatas
+; @license  GPL v2.0
+; @see      https://docs.rainmeter.net/manual/
+
+[Rainmeter]
+;-------------------------------------------------------------------------------
+; @section       Rainmeter
+; @brief         Cabeçalho global da skin (update, textura, fundo).
+; @description   Define Update=16ms (~62 FPS) para resposta fluida do espectro.
+;                BackgroundMode=2 (transparente) + SolidColor dark para o tema.
+; @kind          System
+; @since         1.1
+; @see           https://docs.rainmeter.net/manual/skins/rainmeter-section/
+;-------------------------------------------------------------------------------
+
+; @option Update
+; @type number
+; @default 1000
+; @description Intervalo de atualização em ms. 16ms ≈ 62 FPS.
+Update         = 16
+
+; @option AccurateText
+; @type boolean
+; @default 0
+; @description Melhora renderização de texto em tamanhos pequenos.
+AccurateText   = 1
+
+; @option BackgroundMode
+; @type number
+; @default 0
+; @description 2 = Transparent (usa SolidColor como fundo).
+BackgroundMode = 2
+
+; @option SolidColor
+; @type color
+; @description Fundo sólido do tema (definido em globals.inc).
+SolidColor     = #GLOBALS_DARK_BACKGROUND#
+
+
+[measureAudio]
+;-------------------------------------------------------------------------------
+; @section       measureAudio
+; @brief         Measure "pai" que captura o áudio de saída e executa a FFT.
+; @description   Abre o dispositivo de áudio padrão (ou Port), mantém buffer
+;                FftSize com sobreposição FftOverlap e calcula a FFT a cada tick.
+;                Resultado dividido em Bands bandas logarítmicas entre FreqMin
+;                e FreqMax. Não expõe valor direto — é fonte para [band1]..[band5].
+; @kind          Measure
+; @subkind       AudioLevel
+; @role          Produtor (fonte de dados para measures filhas)
+; @children      band1, band2, band3, band4, band5
+; @provides      FFT e níveis por banda para as measures filhas
+; @depends       [lua], #FFTSize#, #FFTOverlap#, #Bands#, #FreqMin#, #FreqMax#,
+;                #Sensitivity#
+; @update        Herda Update=16 da skin.
+; @since         1.1
+; @todo          Tornar FFTSize configurável em runtime.
+; @see           https://docs.rainmeter.net/manual/measures/audiolevel/
+;-------------------------------------------------------------------------------
+
+; @option Measure
+; @type string
+; @description Tipo da measure. Deve ser "AudioLevel".
+Measure     = AudioLevel
+
+; @option Port
+; @type string
+; @default output
+; @description Dispositivo capturado: "output" (alto-falantes) ou "input".
+Port        = output
+
+; @option FftSize
+; @type number (potência de 2)
+; @default 4096
+; @description Tamanho do bloco FFT. Maior = melhor resolução, mais CPU.
+FftSize     = #FFTSize#
+
+; @option Bands
+; @type number
+; @description Nº de bandas logarítmicas entre FreqMin e FreqMax.
+Bands       = #Bands#
+
+
+[band1]
+;-------------------------------------------------------------------------------
+; @section       band1
+; @brief         Extrai o nível da banda 1 (graves) da FFT de [measureAudio].
+; @description   Measure filha que lê o índice #Idx1# no buffer da pai.
+;                Valor (0..1) alimenta o [body] via paths lobe1*Core/Outer,
+;                reconstruídas pelo Lua (RainJIT) a cada tick.
+; @kind          Measure
+; @subkind       AudioLevel (filha)
+; @role          Consumidor da FFT + alimentador do [body]
+; @parent        measureAudio
+; @depends       measureAudio, [body], #Idx1#
+; @provides      Valor de banda 1 (0..1) para o meter [body]
+; @related       band2, band3, band4, band5
+; @since         1.1
+; @see           https://docs.rainmeter.net/manual/measures/audiolevel/
+;-------------------------------------------------------------------------------
+
+; @option Parent
+; @type string
+; @description Nome (sem colchetes) da measure pai. Obrigatório em filhas.
+Parent  = measureAudio
+
+; @option Type
+; @type string
+; @default fft
+; @description "band" para extrair uma banda de frequência.
+Type    = band
+
+; @option BandIdx
+; @type number
+; @description Índice (0-based) da banda na FFT. Definido em settings.inc.
+BandIdx = #Idx1#
+
+
+[body]
+;-------------------------------------------------------------------------------
+; @section       body
+; @brief         Meter principal: desenha 5 pares de lóbulos + linha central.
+; @description   Shape meter com 23 shapes: 20 lóbulos (5 × 4: Outer/Core × L/R)
+;                + linha de referência + linha central + fundo. As paths lobe*
+;                começam vazias (Fake Paths) e são sobrescritas pelo Lua a cada
+;                tick. UpdateDivider=-1: desenho controlado pelas paths dinâmicas.
+; @kind          Meter
+; @subkind       Shape
+; @role          Consumidor visual (sink) das 5 bandas
+; @depends       band1, band2, band3, band4, band5, #CENTER_Y#, #LobeW#, #WIDTH#
+; @update        UpdateDivider=-1 (desenho controlado por bangs/Lua).
+; @related       image-container, image, song
+; @since         1.1
+; @todo          Extrair paleta de cores (pink/cream/blue...) para #variables#.
+; @see           https://docs.rainmeter.net/manual/meters/shape/
+;-------------------------------------------------------------------------------
+
+; @option Shape
+; @type path (rectangle)
+; @description Fundo transparente (alpha 00). Define o bounding box.
+Shape         = rectangle 0, 0, #WIDTH#, #HEIGHT#, #RADIUS# | fill color ffffff00 | strokeWidth 0
+
+; @option Shape2
+; @type path (line)
+; @description Linha de referência em #CENTER_Y#. Opacidade 40%.
+Shape2        = line 5, #CENTER_Y#, ( #WIDTH# - 5 ), #CENTER_Y# | strokeWidth 5 | strokeColor 255,255,255,40
+
+; @option Shape3..Shape22
+; @type path
+; @description 20 shapes = 5 lóbulos × 4. Outer colorido + Core cream.
+;              Paths (lobe1LOuter, lobe1LCore, ...) são Fake Paths sobrescritas
+;              pelo Lua. Cores por lóbulo: pink, magenta, purple, blue, cyan.
+Shape3        = path lobe1LOuter | strokeWidth 0 | fill color 255,0,55,255
+Shape4        = path lobe1LCore  | strokeWidth 0 | fill color 255,252,225,255
+
+; @option Shape23
+; @type path (line)
+; @description Linha central por cima de tudo (z-order final). Opacidade 100%.
+Shape23       = line 5, #CENTER_Y#, ( #WIDTH# - 5 ), #CENTER_Y#, #CENTER_Y# | strokeWidth 2 | strokeColor 255,255,255,255
+
+; @option Fake Paths (lobe1LOuter .. lobe5RCore)
+; @type path
+; @description Placeholders (0,0 | lineTo 0,0,0,0) para declarar os nomes
+;              sobrescritos pelo Lua. Sem elas, o parser falharia.
+lobe1LOuter   = 0,0 | lineTo 0,0,0,0
+lobe1LCore    = 0,0 | lineTo 0,0,0,0
+; ... (demais lobe* omitidos por brevidade)
+
+; @option UpdateDivider
+; @type number
+; @default 1
+; @description -1 = nunca atualiza sozinho. Paths são redesenhadas via Lua.
+UpdateDivider = -1
+
+
+--------------------------------------------------------------------------------
+11. GLOSSÁRIO
+--------------------------------------------------------------------------------
+
+Skin        Arquivo .ini + recursos (@Resources). Unidade de deploy no Rainmeter.
+Section     Bloco "[Nome]" do .ini. Pode ser System, Measure, Meter, etc.
+Measure     Fonte de dados (áudio, tempo, NowPlaying, ...). Não é visual.
+Meter       Elemento visual (Shape, String, Image, Bar, ...).
+Plugin      Measure especial implementada em DLL (ex.: RainJIT, Lua).
+Container   Meter usado como máscara/recorte para outros meters.
+Bangs       Comandos (!SetOption, !Update, ...) que controlam o skin.
+Path        Forma geométrica em Shape meter (rectangle, line, path...).
+Parent      Relação Measure filha → Measure pai (herda config).
+UpdateDivider  Frequência de atualização relativa ao Update da skin (-1=manual).
+
+
+--------------------------------------------------------------------------------
+12. CHANGELOG DA ESPECIFICAÇÃO
+--------------------------------------------------------------------------------
+
+v0.1  (draft inicial)
+      - Definição das tags de seção (18 tags) e opção (7 tags).
+      - Gramática EBNF simplificada.
+      - Regras de validação (15 regras).
+      - Exemplo completo aplicado a waves.ini (RainJIT-Radio.net).
+      - Saída esperada de ferramenta (HTML, grafo, lint, CLI).
+
+
+================================================================================
+FIM DA ESPECIFICAÇÃO
+================================================================================
