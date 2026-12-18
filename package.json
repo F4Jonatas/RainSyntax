@@ -1,137 +1,137 @@
 {
-  "name": "rainsyntax",
-  "displayName": "RainSyntax",
-  "description": "Snippets and syntax highlighting for Rainmeter skins. Updated with new syntax and features.",
-  "version": "0.1.0",
-  "publisher": "NSTechBytes",
-  "icon": "images/RainSyntax.png",
-  "engines": {
-    "vscode": "^1.96.0"
-  },
-  "activationEvents": [
-    "onLanguage:rainmeter",
-    "onCommand:rainSyntax.changeRefreshMode",
-    "onCommand:rainSyntax.openSettings",
-    "onSaveTextDocument"
-  ],
-  "main": "./out/extension.js",
-  "categories": [
-    "Snippets",
-    "Programming Languages"
-  ],
-  "contributes": {
-    "commands": [
-      {
-        "command": "rainSyntax.toggleAutoRefresh",
-        "title": "Toggle AutoRefresh Rainmeter",
-        "category": "RainSyntax"
-      },
-      {
-        "command": "rainSyntax.changeRainmeterPath",
-        "title": "Change Rainmeter Path",
-        "category": "RainSyntax"
-      },
-      {
-        "command": "rainSyntax.changeRefreshMode",
-        "title": "Rainmeter Refresh Mode",
-        "category": "RainSyntax"
-      },
-      {
-        "command": "rainSyntax.openSettings",
-        "title": "Open RainSyntax Settings",
-        "category": "RainSyntax"
-      },
-      {
-        "command": "rainSyntax.openLogViewer",
-        "title": "View Rainmeter Logs",
-        "category": "RainSyntax"
-      },
-      {
-        "command": "rainSyntax.changeLogPath",
-        "title": "Change Rainmeter Log Path",
-        "category": "RainSyntax"
-      }
-    ],
-    "configuration": {
-      "type": "object",
-      "title": "RainSyntax",
-      "properties": {
-        "rainSyntax.autoRefreshOnSave": {
-          "type": "boolean",
-          "default": true,
-          "description": "Automatically refresh Rainmeter skins when an INI or INC file is saved."
-        },
-        "rainSyntax.refreshMode": {
-          "type": "string",
-          "default": "all",
-          "enum": [
-            "all",
-            "specific"
-          ],
-          "description": "Choose between refreshing all skins or only the specific skin being edited."
-        },
-        "rainSyntax.rainmeterPath": {
-          "type": "string",
-          "default": "C:\\Program Files\\Rainmeter\\Rainmeter.exe",
-          "description": "Path to the Rainmeter executable."
-        }
-      }
-    },
-    "languages": [
-      {
-        "id": "rainmeter",
-        "aliases": [
-          "Rainmeter",
-          "rainmeter"
-        ],
-        "extensions": [
-          ".ini",
-          ".inc",
-          ".nek"
-        ],
-        "configuration": "./language-configuration.json"
-      }
-    ],
-    "grammars": [
-      {
-        "language": "rainmeter",
-        "scopeName": "source.rainmeter",
-        "path": "./syntaxes/rainmeter.tmLanguage.json"
-      }
-    ],
-    "snippets": [
-      {
-        "language": "rainmeter",
-        "path": "./snippets/snippets.code-snippets"
-      },
-      {
-        "language": "rainmeter",
-        "path": "./snippets/content/actions.json"
-      },
-      {
-        "language": "rainmeter",
-        "path": "./snippets/content/built-in-variables.json"
-      },
-      {
-        "language": "rainmeter",
-        "path": "./snippets/content/keys.json"
-      },
-      {
-        "language": "rainmeter",
-        "path": "./snippets/content/meters.json"
-      },
-      {
-        "language": "rainmeter",
-        "path": "./snippets/content/bangs.json"
-      }
-    ]
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/NSTechBytes/rainsyntax"
-  },
-  "homepage": "https://github.com/NSTechBytes/rainsyntax",
-  "bugs": {
-    "url": "https://github.com/NSTechBytes/rainsyntax/issues"
-  }
+	"name": "rainsyntax",
+	"displayName": "RainSyntax",
+	"description": "Snippets and syntax highlighting for Rainmeter skins. Updated with new syntax and features.",
+	"version": "0.2.0",
+	"publisher": "NSTechBytes",
+	"icon": "images/RainSyntax.png",
+	"engines": {
+		"vscode": "^1.96.0"
+	},
+	"activationEvents": [
+		"onLanguage:rainmeter",
+		"onCommand:rainSyntax.changeRefreshMode",
+		"onCommand:rainSyntax.openSettings",
+		"onSaveTextDocument"
+	],
+	"main": "./out/extension.js",
+	"categories": [
+		"Snippets",
+		"Programming Languages"
+	],
+	"contributes": {
+		"commands": [
+			{
+				"command": "rainSyntax.toggleAutoRefresh",
+				"title": "Toggle AutoRefresh Rainmeter",
+				"category": "RainSyntax"
+			},
+			{
+				"command": "rainSyntax.changeRainmeterPath",
+				"title": "Change Rainmeter Path",
+				"category": "RainSyntax"
+			},
+			{
+				"command": "rainSyntax.changeRefreshMode",
+				"title": "Rainmeter Refresh Mode",
+				"category": "RainSyntax"
+			},
+			{
+				"command": "rainSyntax.openSettings",
+				"title": "Open RainSyntax Settings",
+				"category": "RainSyntax"
+			},
+			{
+				"command": "rainSyntax.openLogViewer",
+				"title": "View Rainmeter Logs",
+				"category": "RainSyntax"
+			},
+			{
+				"command": "rainSyntax.changeLogPath",
+				"title": "Change Rainmeter Log Path",
+				"category": "RainSyntax"
+			}
+		],
+		"configuration": {
+			"type": "object",
+			"title": "RainSyntax",
+			"properties": {
+				"rainSyntax.autoRefreshOnSave": {
+					"type": "boolean",
+					"default": true,
+					"description": "Automatically refresh Rainmeter skins when an INI or INC file is saved."
+				},
+				"rainSyntax.refreshMode": {
+					"type": "string",
+					"default": "all",
+					"enum": [
+						"all",
+						"specific"
+					],
+					"description": "Choose between refreshing all skins or only the specific skin being edited."
+				},
+				"rainSyntax.rainmeterPath": {
+					"type": "string",
+					"default": "C:\\Program Files\\Rainmeter\\Rainmeter.exe",
+					"description": "Path to the Rainmeter executable."
+				}
+			}
+		},
+		"languages": [
+			{
+				"id": "rainmeter",
+				"aliases": [
+					"Rainmeter",
+					"rainmeter"
+				],
+				"extensions": [
+					".ini",
+					".inc",
+					".nek"
+				],
+				"configuration": "./language-configuration.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "rainmeter",
+				"scopeName": "source.rainmeter",
+				"path": "./syntaxes/rainmeter.tmLanguage.json"
+			}
+		],
+		"snippets": [
+			{
+				"language": "rainmeter",
+				"path": "./snippets/snippets.code-snippets"
+			},
+			{
+				"language": "rainmeter",
+				"path": "./snippets/content/actions.json"
+			},
+			{
+				"language": "rainmeter",
+				"path": "./snippets/content/built-in-variables.json"
+			},
+			{
+				"language": "rainmeter",
+				"path": "./snippets/content/keys.json"
+			},
+			{
+				"language": "rainmeter",
+				"path": "./snippets/content/meters.json"
+			},
+			{
+				"language": "rainmeter",
+				"path": "./snippets/content/bangs.json"
+			}
+		]
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/F4Jonatas/RainSyntax"
+	},
+	"homepage": "https://github.com/F4Jonatas/RainSyntax",
+	"bugs": {
+		"url": "https://github.com/F4Jonatas/RainSyntax/issues"
+	}
 }

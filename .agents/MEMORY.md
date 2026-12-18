@@ -51,6 +51,7 @@ Obrigatórias. Seguir à risca em todas as respostas.
 
 ## Estado
 
+- `.vscode/tasks.json`: tarefas Fast Tasks com grupos, ícones, execução da extensão, dprint e empacotamento VSIX.
 - v0.1.1: tooltips das tags SDoc (`out/src/sdocTags.js`) e `dprint.json`.
 - v0.1.2: log do Rainmeter em Output Channel (leitura incremental) e crashes `[FATAL]` pelo Event Log do Windows.
 - v0.1.3: color picker só em opções de cor reais (ver RAINMETER-COLORS.md).

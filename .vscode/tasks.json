@@ -1,0 +1,105 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Instalar dependências",
+			"type": "shell",
+			"command": "npm install",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"icon": {
+				"id": "package",
+				"color": "charts.blue"
+			},
+			"problemMatcher": [],
+			"view": {
+				"parentLabel": "Desenvolvimento",
+				"identifier": "dependencies"
+			}
+		},
+		{
+			"label": "Executar extensão",
+			"type": "process",
+			"command": "${execPath}",
+			"args": [
+				"--extensionDevelopmentPath=${workspaceFolder}"
+			],
+			"icon": {
+				"id": "debug-start",
+				"color": "charts.green"
+			},
+			"problemMatcher": [],
+			"view": {
+				"parentLabel": "Desenvolvimento",
+				"parentId": "dependencies"
+			}
+		},
+		{
+			"label": "Formatar projeto",
+			"type": "shell",
+			"command": "npx dprint fmt",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"icon": {
+				"id": "symbol-color",
+				"color": "charts.purple"
+			},
+			"problemMatcher": [],
+			"view": {
+				"parentLabel": "Qualidade",
+				"identifier": "format"
+			}
+		},
+		{
+			"label": "Verificar formatação",
+			"type": "shell",
+			"command": "npx dprint check",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"icon": {
+				"id": "check",
+				"color": "charts.green"
+			},
+			"problemMatcher": [],
+			"view": {
+				"parentLabel": "Qualidade",
+				"parentId": "format"
+			}
+		},
+		{
+			"label": "Instalar e verificar",
+			"dependsOn": [
+				"Instalar dependências",
+				"Verificar formatação"
+			],
+			"dependsOrder": "sequence",
+			"icon": {
+				"id": "tools",
+				"color": "charts.blue"
+			},
+			"problemMatcher": [],
+			"view": {
+				"parentLabel": "Qualidade"
+			}
+		},
+		{
+			"label": "Empacotar VSIX",
+			"type": "shell",
+			"command": "npx @vscode/vsce package",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"icon": {
+				"id": "extensions",
+				"color": "charts.orange"
+			},
+			"problemMatcher": [],
+			"view": {
+				"parentLabel": "Distribuição"
+			}
+		}
+	]
+}

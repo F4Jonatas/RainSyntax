@@ -1,0 +1,81 @@
+{
+	"folders": [
+		{
+			"name": "RainSyntax",
+			"path": ".."
+		}
+	],
+
+	"settings": {
+		"chat.disableAIFeatures": false,
+
+		/*
+		 * File Config. Like .editorconfig
+		 */
+		"files.encoding": "utf8",
+		"editor.tabSize": 2,
+		"editor.insertSpaces": false,
+		"editor.detectIndentation": false,
+		"files.eol": "\n",
+		"files.insertFinalNewline": true,
+		"files.trimTrailingWhitespace": true,
+
+		"[markdown]": {
+			"editor.insertSpaces": true,
+			"editor.wordWrap": "on"
+		},
+
+
+		"search.exclude": {
+			"**/.git"        : true,
+			"**/.qodo"       : true,
+			"**/Plugin/build": true,
+			"**/Plugin/src/packages": true,
+		},
+
+		"files.exclude": {
+			"**/.git"        : true,
+			"**/.obsidian"   : true,
+			"**/Plugin/build": true,
+			"**/.qodo"       : true,
+			"**/.vs"         : true,
+			"thumbs.db"      : true,
+			"*.aps"          : true,
+			"desktop.ini"    : true,
+			"*.zip"          : true
+		},
+
+
+		"material-icon-theme.files.associations": {
+			"tasks.json": "vscode",
+			"extensions.json": "vscode",
+			"launch.json": "vscode",
+			"packages.config": "nuget"
+		},
+
+		"material-icon-theme.folders.customClones": [
+			{
+				"name": "root-folder",
+				"base": "home",
+				"color": "deep-orange-500",
+				"lightColor": "orange-500",
+				"rootFolderNames": ["RainSyntax"]
+			},
+			{
+				"name": "lua-folder",
+				"base": "lua",
+				"color": "blue-800",
+				"lightColor": "blue-800",
+				"folderNames": ["Lua"],
+				"rootFolderNames": ["Lua"]
+			},
+			{
+				"name": "ideia-folder",
+				"base": "skills",
+				"color": "yellow-800",
+				"lightColor": "yellow-800",
+				"folderNames": ["Inspirations","Inspiration"]
+			}
+		],
+	}
+}
