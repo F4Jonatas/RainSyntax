@@ -17,20 +17,18 @@
  * @module colorFunctions
  */
 
-const vscode = require("vscode");
+import * as vscode from "vscode";
 
 /**
  * Document selector the provider is registered for.
- * @type {vscode.DocumentSelector}
  */
-const colorSelector = { scheme: "file", language: "rainmeter" };
+const colorSelector: vscode.DocumentSelector = { scheme: "file", language: "rainmeter" };
 
 /**
  * Options whose value is a single color. Lower case, trailing digits removed
  * (so `LineColor2` and `SolidColor2` are matched by `linecolor` / `solidcolor`).
- * @type {Set<string>}
  */
-const COLOR_OPTIONS = new Set([
+const COLOR_OPTIONS = new Set<string>([
 	"solidcolor",
 	"bevelcolor",
 	"selectedcolor",
@@ -58,33 +56,47 @@ const HEX_COLOR = /^([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]
 /** Matches a whole-value variable reference such as `#Accent#`. */
 const VARIABLE_REF = /^#([^#]+)#$/;
 
-/**
- * One parsed `Key=Value` line.
- * @typedef {Object} Entry
- * @property {number} line Zero-based line number.
- * @property {string} key Option name.
- * @property {string} keyLower Lower case option name.
- * @property {string} value Raw value (not trimmed at the end).
- * @property {number} valueStart Column where the value starts.
- * @property {string} section Lower case name of the enclosing section.
- */
+/** One parsed `Key=Value` line. */
+interface Entry {
+	/** Zero-based line number. */
+	line: number;
+	/** Option name. */
+	key: string;
+	/** Lower case option name. */
+	keyLower: string;
+	/** Raw value (not trimmed at the end). */
+	value: string;
+	/** Column where the value starts. */
+	valueStart: number;
+	/** Lower case name of the enclosing section. */
+	section: string;
+}
 
-/**
- * A color literal found in the document.
- * @typedef {Object} Candidate
- * @property {number} line Zero-based line number.
- * @property {number} start Start column.
- * @property {number} end End column (exclusive).
- * @property {string} text Color text.
- */
+/** A color literal found in the document. */
+interface Candidate {
+	/** Zero-based line number. */
+	line: number;
+	/** Start column. */
+	start: number;
+	/** End column (exclusive). */
+	end: number;
+	/** Color text. */
+	text: string;
+}
+
+/** A piece of text with the column where it starts. */
+interface Part {
+	text: string;
+	start: number;
+}
 
 /**
  * Converts a color literal to a VS Code color.
  *
- * @param {string} text Color text (decimal or hex).
- * @returns {vscode.Color|null} Color, or null when the text is not a color.
+ * @param text Color text (decimal or hex).
+ * @returns Color, or null when the text is not a color.
  */
-function parseColor(text) {
+function parseColor(text: string): vscode.Color | null {
 	let match = DECIMAL_COLOR.exec(text);
 	if (match) {
 		const alpha = match[4] === undefined ? 255 : Math.min(parseInt(match[4], 10), 255);
@@ -92,7 +104,7 @@ function parseColor(text) {
 			Math.min(parseInt(match[1], 10), 255) / 255,
 			Math.min(parseInt(match[2], 10), 255) / 255,
 			Math.min(parseInt(match[3], 10), 255) / 255,
-			alpha / 255
+			alpha / 255,
 		);
 	}
 	match = HEX_COLOR.exec(text);
@@ -102,7 +114,7 @@ function parseColor(text) {
 			parseInt(match[1], 16) / 255,
 			parseInt(match[2], 16) / 255,
 			parseInt(match[3], 16) / 255,
-			alpha / 255
+			alpha / 255,
 		);
 	}
 	return null;
@@ -111,13 +123,13 @@ function parseColor(text) {
 /**
  * Splits text on a separator and keeps the column of every part.
  *
- * @param {string} text Text to split.
- * @param {string} separator Single-character separator.
- * @param {number} base Column of the first character of `text`.
- * @returns {Array<{text: string, start: number}>} Trimmed parts with columns.
+ * @param text Text to split.
+ * @param separator Single-character separator.
+ * @param base Column of the first character of `text`.
+ * @returns >} Trimmed parts with columns.
  */
-function splitWithOffsets(text, separator, base) {
-	const parts = [];
+function splitWithOffsets(text: string, separator: string, base: number): Part[] {
+	const parts: Part[] = [];
 	let cursor = 0;
 	for (const raw of text.split(separator)) {
 		const lead = raw.length - raw.trimStart().length;
@@ -130,11 +142,11 @@ function splitWithOffsets(text, separator, base) {
 /**
  * Parses all `Key=Value` lines of a document.
  *
- * @param {vscode.TextDocument} document Document to parse.
- * @returns {Entry[]} Entries in document order.
+ * @param document Document to parse.
+ * @returns Entries in document order.
  */
-function parseEntries(document) {
-	const entries = [];
+function parseEntries(document: vscode.TextDocument): Entry[] {
+	const entries: Entry[] = [];
 	let section = "";
 	for (let line = 0; line < document.lineCount; line++) {
 		const text = document.lineAt(line).text;
@@ -164,24 +176,29 @@ function parseEntries(document) {
 /**
  * Builds the lookup key of a named option (names are unique per section).
  *
- * @param {string} section Lower case section name.
- * @param {string} name Option name.
- * @returns {string} Lookup key.
+ * @param section Lower case section name.
+ * @param name Option name.
+ * @returns Lookup key.
  */
-function nameKey(section, name) {
+function nameKey(section: string, name: string): string {
 	return `${section}\0${name.toLowerCase()}`;
 }
 
 /**
  * Reports a color literal, or records the variable it references.
  *
- * @param {Entry} entry Entry that holds the value.
- * @param {{text: string, start: number}} part Candidate text and column.
- * @param {Candidate[]} out Receives color candidates.
- * @param {Set<string>} referenced Receives lower case variable names.
- * @returns {void}
+ * @param entry Entry that holds the value.
+ * @param part Candidate text and column.
+ * @param out Receives color candidates.
+ * @param referenced Receives lower case variable names.
+ * @returns
  */
-function addColor(entry, part, out, referenced) {
+function addColor(
+	entry: Entry,
+	part: Part,
+	out: Candidate[],
+	referenced: Set<string>,
+): void {
 	const variable = VARIABLE_REF.exec(part.text);
 	if (variable) {
 		referenced.add(variable[1].toLowerCase());
@@ -200,14 +217,20 @@ function addColor(entry, part, out, referenced) {
 /**
  * Parses the `|` separated modifiers of a Shape (or an `Extend` option).
  *
- * @param {Entry} entry Entry to parse.
- * @param {Candidate[]} out Receives color candidates.
- * @param {Set<string>} referenced Receives lower case variable names.
- * @param {Set<string>} extendNames Receives option names used by `Extend`.
- * @param {Set<string>} gradientNames Receives gradient option names.
- * @returns {void}
+ * @param entry Entry to parse.
+ * @param out Receives color candidates.
+ * @param referenced Receives lower case variable names.
+ * @param extendNames Receives option names used by `Extend`.
+ * @param gradientNames Receives gradient option names.
+ * @returns
  */
-function parseShapeModifiers(entry, out, referenced, extendNames, gradientNames) {
+function parseShapeModifiers(
+	entry: Entry,
+	out: Candidate[],
+	referenced: Set<string>,
+	extendNames: Set<string>,
+	gradientNames: Set<string>,
+): void {
 	for (const part of splitWithOffsets(entry.value, "|", entry.valueStart)) {
 		const color = /^(?:Fill|Stroke)\s+Color\s+(.+)$/i.exec(part.text);
 		if (color) {
@@ -215,7 +238,7 @@ function parseShapeModifiers(entry, out, referenced, extendNames, gradientNames)
 				entry,
 				{ text: color[1], start: part.start + part.text.length - color[1].length },
 				out,
-				referenced
+				referenced,
 			);
 			continue;
 		}
@@ -237,12 +260,12 @@ function parseShapeModifiers(entry, out, referenced, extendNames, gradientNames)
  * Parses a named gradient: `Angle | Color ; Position | Color ; Position ...`.
  * The first part (angle or center) is never a color.
  *
- * @param {Entry} entry Gradient option.
- * @param {Candidate[]} out Receives color candidates.
- * @param {Set<string>} referenced Receives lower case variable names.
- * @returns {void}
+ * @param entry Gradient option.
+ * @param out Receives color candidates.
+ * @param referenced Receives lower case variable names.
+ * @returns
  */
-function parseGradient(entry, out, referenced) {
+function parseGradient(entry: Entry, out: Candidate[], referenced: Set<string>): void {
 	const parts = splitWithOffsets(entry.value, "|", entry.valueStart).slice(1);
 	for (const part of parts) {
 		const [colorText] = part.text.split(";");
@@ -253,12 +276,16 @@ function parseGradient(entry, out, referenced) {
 /**
  * Parses an `InlineSetting` value (String meter).
  *
- * @param {Entry} entry Entry to parse.
- * @param {Candidate[]} out Receives color candidates.
- * @param {Set<string>} referenced Receives lower case variable names.
- * @returns {void}
+ * @param entry Entry to parse.
+ * @param out Receives color candidates.
+ * @param referenced Receives lower case variable names.
+ * @returns
  */
-function parseInlineSetting(entry, out, referenced) {
+function parseInlineSetting(
+	entry: Entry,
+	out: Candidate[],
+	referenced: Set<string>,
+): void {
 	const parts = splitWithOffsets(entry.value, "|", entry.valueStart);
 	const kind = parts[0].text.toLowerCase();
 	if (kind === "color" && parts[1]) {
@@ -276,15 +303,15 @@ function parseInlineSetting(entry, out, referenced) {
 /**
  * Finds every color literal that sits in a color option.
  *
- * @param {vscode.TextDocument} document Document to scan.
- * @returns {Candidate[]} Color candidates.
+ * @param document Document to scan.
+ * @returns Color candidates.
  */
-function findColors(document) {
+function findColors(document: vscode.TextDocument): Candidate[] {
 	const entries = parseEntries(document);
-	const out = [];
-	const referenced = new Set();
-	const extendNames = new Set();
-	const gradientNames = new Set();
+	const out: Candidate[] = [];
+	const referenced = new Set<string>();
+	const extendNames = new Set<string>();
+	const gradientNames = new Set<string>();
 
 	// Pass 1: Shape lines tell which named options are extensions or gradients.
 	for (const entry of entries) {
@@ -296,7 +323,7 @@ function findColors(document) {
 	// Pass 2: extension options hold modifiers and may name more gradients.
 	for (const entry of entries) {
 		if (extendNames.has(nameKey(entry.section, entry.key))) {
-			parseShapeModifiers(entry, out, referenced, new Set(), gradientNames);
+			parseShapeModifiers(entry, out, referenced, new Set<string>(), gradientNames);
 		}
 	}
 
@@ -315,10 +342,15 @@ function findColors(document) {
 	// Pass 4: variables that feed color options (or are named like a color).
 	for (const entry of entries) {
 		if (
-			entry.section === "variables" &&
-			(referenced.has(entry.keyLower) || /colou?r/i.test(entry.key))
+			entry.section === "variables"
+			&& (referenced.has(entry.keyLower) || /colou?r/i.test(entry.key))
 		) {
-			addColor(entry, { text: entry.value.trim(), start: entry.valueStart }, out, new Set());
+			addColor(
+				entry,
+				{ text: entry.value.trim(), start: entry.valueStart },
+				out,
+				new Set<string>(),
+			);
 		}
 	}
 
@@ -328,11 +360,11 @@ function findColors(document) {
 /**
  * Formats a color as decimal `R,G,B[,A]`.
  *
- * @param {vscode.Color} color Color to format.
- * @param {boolean} withAlpha Whether to append the alpha component.
- * @returns {string} Formatted color.
+ * @param color Color to format.
+ * @param withAlpha Whether to append the alpha component.
+ * @returns Formatted color.
  */
-function colorToDecimal(color, withAlpha) {
+function colorToDecimal(color: vscode.Color, withAlpha: boolean): string {
 	const parts = [color.red, color.green, color.blue].map((c) => Math.round(c * 255));
 	if (withAlpha) {
 		parts.push(Math.round(color.alpha * 255));
@@ -343,12 +375,12 @@ function colorToDecimal(color, withAlpha) {
 /**
  * Formats a color as hexadecimal `RRGGBB[AA]`.
  *
- * @param {vscode.Color} color Color to format.
- * @param {boolean} withAlpha Whether to append the alpha component.
- * @param {boolean} upper Whether to use upper case digits.
- * @returns {string} Formatted color.
+ * @param color Color to format.
+ * @param withAlpha Whether to append the alpha component.
+ * @param upper Whether to use upper case digits.
+ * @returns Formatted color.
  */
-function colorToHex(color, withAlpha, upper) {
+function colorToHex(color: vscode.Color, withAlpha: boolean, upper: boolean): string {
 	const channels = [color.red, color.green, color.blue];
 	if (withAlpha) {
 		channels.push(color.alpha);
@@ -361,18 +393,17 @@ function colorToHex(color, withAlpha, upper) {
 
 /**
  * Provider used by the VS Code color picker.
- * @type {vscode.DocumentColorProvider}
  */
-const colorProvider = {
+const colorProvider: vscode.DocumentColorProvider = {
 	provideDocumentColors(document) {
 		return findColors(document).map((candidate) => {
 			const range = new vscode.Range(
 				candidate.line,
 				candidate.start,
 				candidate.line,
-				candidate.end
+				candidate.end,
 			);
-			return new vscode.ColorInformation(range, parseColor(candidate.text));
+			return new vscode.ColorInformation(range, parseColor(candidate.text) as vscode.Color);
 		});
 	},
 
@@ -395,4 +426,4 @@ const colorProvider = {
 	},
 };
 
-module.exports = { colorProvider, colorSelector, findColors };
+export { colorProvider, colorSelector, findColors };

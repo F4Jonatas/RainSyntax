@@ -1,65 +1,92 @@
 {
 	"name": "rainsyntax",
 	"displayName": "RainSyntax",
-	"description": "Snippets and syntax highlighting for Rainmeter skins. Updated with new syntax and features.",
 	"version": "0.2.0",
-	"publisher": "NSTechBytes",
-	"icon": "images/RainSyntax.png",
-	"engines": {
-		"vscode": "^1.96.0"
-	},
-	"activationEvents": [
-		"onLanguage:rainmeter",
-		"onCommand:rainSyntax.changeRefreshMode",
-		"onCommand:rainSyntax.openSettings",
-		"onSaveTextDocument"
-	],
-	"main": "./out/extension.js",
+	"description": "%extension.description%",
 	"categories": [
 		"Snippets",
 		"Programming Languages"
 	],
+	"homepage": "https://github.com/F4Jonatas/RainSyntax",
+	"bugs": {
+		"url": "https://github.com/F4Jonatas/RainSyntax/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/F4Jonatas/RainSyntax"
+	},
+	"license": "GPL-2.0-only",
+	"publisher": "NSTechBytes",
+	"main": "./build/extension.js",
+	"scripts": {
+		"vscode:prepublish": "npm run compile",
+		"compile": "tsc -p .",
+		"watch": "tsc -watch -p .",
+		"clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\"",
+		"package": "npm run clean && vsce package --no-dependencies --out build/",
+		"l10n:export": "vscode-l10n-dev export --outDir l10n src",
+		"format": "dprint fmt",
+		"format:check": "dprint check"
+	},
+	"l10n": "./l10n",
 	"contributes": {
 		"commands": [
 			{
 				"command": "rainSyntax.toggleAutoRefresh",
-				"title": "Toggle AutoRefresh Rainmeter",
+				"title": "%command.toggleAutoRefresh.title%",
 				"category": "RainSyntax"
 			},
 			{
 				"command": "rainSyntax.changeRainmeterPath",
-				"title": "Change Rainmeter Path",
+				"title": "%command.changeRainmeterPath.title%",
 				"category": "RainSyntax"
 			},
 			{
 				"command": "rainSyntax.changeRefreshMode",
-				"title": "Rainmeter Refresh Mode",
+				"title": "%command.changeRefreshMode.title%",
 				"category": "RainSyntax"
 			},
 			{
 				"command": "rainSyntax.openSettings",
-				"title": "Open RainSyntax Settings",
+				"title": "%command.openSettings.title%",
 				"category": "RainSyntax"
 			},
 			{
 				"command": "rainSyntax.openLogViewer",
-				"title": "View Rainmeter Logs",
+				"title": "%command.openLogViewer.title%",
 				"category": "RainSyntax"
 			},
 			{
 				"command": "rainSyntax.changeLogPath",
-				"title": "Change Rainmeter Log Path",
+				"title": "%command.changeLogPath.title%",
 				"category": "RainSyntax"
 			}
 		],
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "rainsyntax",
+					"title": "%viewContainer.title%",
+					"icon": "images/activitybar.svg"
+				}
+			]
+		},
+		"views": {
+			"rainsyntax": [
+				{
+					"id": "rainSyntax.menu",
+					"name": "%view.menu.name%"
+				}
+			]
+		},
 		"configuration": {
 			"type": "object",
-			"title": "RainSyntax",
+			"title": "%config.title%",
 			"properties": {
 				"rainSyntax.autoRefreshOnSave": {
 					"type": "boolean",
 					"default": true,
-					"description": "Automatically refresh Rainmeter skins when an INI or INC file is saved."
+					"description": "%config.autoRefreshOnSave.description%"
 				},
 				"rainSyntax.refreshMode": {
 					"type": "string",
@@ -68,12 +95,21 @@
 						"all",
 						"specific"
 					],
-					"description": "Choose between refreshing all skins or only the specific skin being edited."
+					"description": "%config.refreshMode.description%",
+					"enumDescriptions": [
+						"%config.refreshMode.enum.all%",
+						"%config.refreshMode.enum.specific%"
+					]
 				},
 				"rainSyntax.rainmeterPath": {
 					"type": "string",
 					"default": "C:\\Program Files\\Rainmeter\\Rainmeter.exe",
-					"description": "Path to the Rainmeter executable."
+					"description": "%config.rainmeterPath.description%"
+				},
+				"rainSyntax.logPath": {
+					"type": "string",
+					"default": "",
+					"description": "%config.logPath.description%"
 				}
 			}
 		},
@@ -126,12 +162,19 @@
 			}
 		]
 	},
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/F4Jonatas/RainSyntax"
+	"activationEvents": [
+		"onLanguage:rainmeter"
+	],
+	"devDependencies": {
+		"@types/node": "^20.19.43",
+		"@types/vscode": "^1.96.0",
+		"@vscode/l10n-dev": "^0.0.35",
+		"@vscode/vsce": "^4.1.1",
+		"dprint": "^0.67.1",
+		"typescript": "^5.9.3"
 	},
-	"homepage": "https://github.com/F4Jonatas/RainSyntax",
-	"bugs": {
-		"url": "https://github.com/F4Jonatas/RainSyntax/issues"
-	}
+	"engines": {
+		"vscode": "^1.96.0"
+	},
+	"icon": "images/RainSyntax.png"
 }

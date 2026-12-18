@@ -11,7 +11,11 @@
 			"request": "launch",
 			"args": [
 				"--extensionDevelopmentPath=${workspaceFolder}"
-			]
+			],
+			"outFiles": [
+				"${workspaceFolder}/build/**/*.js"
+			],
+			"preLaunchTask": "Compilar"
 		}
 	]
 }

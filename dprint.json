@@ -1,19 +1,24 @@
 {
 	"useTabs": true,
-	"indentWidth": 2,
-	"lineWidth": 80,
+	"indentWidth": 4,
+	"lineWidth": 100,
 	"newLineKind": "lf",
 	"includes": [
-		"out/**/*.{js,json}",
-		"*.{json,md}"
+		"src/**/*.ts",
+		"/package.json",
+		"/package.nls*.json",
+		"/tsconfig.json",
+		"/dprint.json",
+		"/l10n/*.json",
+		"/.vscode/*.json"
 	],
 	"excludes": [
 		"**/node_modules",
-		"**/*-lock.json"
+		"**/*-lock.json",
+		"build"
 	],
 	"plugins": [
 		"npm:@dprint/typescript@0.104.2",
-		"npm:@dprint/json@0.28.3",
-		"npm:@dprint/markdown@0.31.1"
+		"npm:@dprint/json@0.28.3"
 	]
 }

@@ -19,12 +19,30 @@
 			}
 		},
 		{
+			"label": "Compilar",
+			"type": "shell",
+			"command": "npm run compile",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"icon": {
+				"id": "gear",
+				"color": "charts.yellow"
+			},
+			"problemMatcher": "$tsc",
+			"view": {
+				"parentLabel": "Desenvolvimento",
+				"parentId": "dependencies"
+			}
+		},
+		{
 			"label": "Executar extensão",
 			"type": "process",
 			"command": "${execPath}",
 			"args": [
 				"--extensionDevelopmentPath=${workspaceFolder}"
 			],
+			"dependsOn": "Compilar",
 			"icon": {
 				"id": "debug-start",
 				"color": "charts.green"
@@ -88,7 +106,7 @@
 		{
 			"label": "Empacotar VSIX",
 			"type": "shell",
-			"command": "npx @vscode/vsce package",
+			"command": "npm run package",
 			"options": {
 				"cwd": "${workspaceFolder}"
 			},

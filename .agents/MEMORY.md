@@ -1,6 +1,6 @@
 # Memória do agente
 
-Ponto de entrada. Atualizar ao fim de cada tarefa. Última atualização: 2026-12-15.
+Ponto de entrada. Atualizar ao fim de cada tarefa. Última atualização: 2026-12-18.
 
 ## Regras do dono (F4Jonatas)
 
@@ -29,7 +29,7 @@ Obrigatórias. Seguir à risca em todas as respostas.
 
 ## Commits
 
-- Prefixo `[AGENT vX.Y.Z]`; só o último número muda. Último: v0.1.4.
+- Prefixo `[AGENT vX.Y.Z]`; só o último número muda. Último: v0.1.5. Pacote em 0.2.0 (commit do dono); próximos: confirmar com o dono (proposta v0.2.1).
 - Autor e committer: F4Jonatas (12034399+F4Jonatas@users.noreply.github.com). Nunca Claude como autor.
 - Sem coautor e sem trailers (Co-Authored-By, Claude-Session).
 - Só commitar e dar push com permissão do dono.
@@ -39,7 +39,7 @@ Obrigatórias. Seguir à risca em todas as respostas.
 
 - Fork do RainSyntax, versão 0.1.0: extensão do VS Code para skins Rainmeter (.ini, .inc, .nek).
 - Upstream: https://github.com/NSTechBytes/rainsyntax (MIT, copyright 2024 NS Tech Bytes).
-- Fork: https://github.com/F4Jonatas/RainSyntax. O código está em JavaScript dentro de `out/`.
+- Fork: https://github.com/F4Jonatas/RainSyntax. O código está em TypeScript em `src/`, compilado para `build/` (sem pasta `out/`).
 
 ## Índice
 
@@ -52,13 +52,22 @@ Obrigatórias. Seguir à risca em todas as respostas.
 ## Estado
 
 - `.vscode/tasks.json`: tarefas Fast Tasks com grupos, ícones, execução da extensão, dprint e empacotamento VSIX.
-- v0.1.1: tooltips das tags SDoc (`out/src/sdocTags.js`) e `dprint.json`.
+- v0.1.1: tooltips das tags SDoc (`src/sdocTags.ts`) e `dprint.json`.
 - v0.1.2: log do Rainmeter em Output Channel (leitura incremental) e crashes `[FATAL]` pelo Event Log do Windows.
 - v0.1.3: color picker só em opções de cor reais (ver RAINMETER-COLORS.md).
 - v0.1.4: tema removido.
 - Ainda não feito: correção dos bugs de ANALYSIS.md, base única de opções, autocomplete e validação ampliados.
 - Em estudo: navegação para a definição de variáveis (go to definition).
-- Em reflexão (dono): reescrever o projeto em TypeScript.
+- v0.1.5: `.agents/` e `AGENTS.md` no repositório.
+- 0.2.0 (commit do dono): versão, `.gitattributes`, `.vscode/*`.
+- Migração para TypeScript (não commitada): fontes em `src/`, saída `build/` (tsc, strict), VSIX em `build/` (`npm run package`).
+- l10n en e pt-br: `package.nls*.json` (manifesto) e `l10n/bundle.l10n*.json` (`npm run l10n:export` gera o inglês; pt-br é manual). Descrições de chaves do hover, autocomplete e variáveis ficam em inglês.
+- Sidebar (Activity Bar, container `rainsyntax`, view `rainSyntax.menu`): item Configurações (abre o painel webview `src/settingsPanel.ts`) e item Layout (inativo, ideia futura).
+- Configurações centralizadas em `src/config.ts` (`rainSyntax.*`, incluindo `logPath`).
+- `.vscodeignore` exclui src, .agents, node_modules; `.gitignore` ignora `node_modules/` e `build/*.js`.
+- Variáveis (`src/variables.ts`): índice de `[Variables]` do arquivo, de `@include` (resolvido com built-ins e variáveis já lidas; arquivos UTF-16 suportados) e de outros arquivos da skin (varredura da root config, cache de 5 s). Hover mostra valor, valor resolvido, definições duplicadas e link; F12 / Ctrl+clique vai à definição (e ao arquivo do `@include`). Valor efetivo = última definição lida (regra do fórum: a última declaração vence; não confirmado na documentação oficial). Built-ins têm valor real calculado a partir do caminho do arquivo, de `Rainmeter.ini` e da setting `rainmeterPath`; `#CURRENTSECTION#` vem da posição do cursor; variáveis de monitor e geometria só em runtime.
+- Licença: GPL-2.0-only aplicada (LICENSE, LICENSES/, THIRD-PARTY-NOTICES.md, campo license).
+- Verificação feita só com mock do VS Code e `tsc`; painel, sidebar e watcher de crash (Windows) não testados no VS Code real.
 
 ## Decisões em aberto
 

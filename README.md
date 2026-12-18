@@ -182,3 +182,9 @@ Feel free to contribute to the development of RainSyntax! Follow these steps:
 If you encounter any issues or have suggestions for improvement, please [open an issue](https://github.com/NSTechBytes/rainsyntax/issues) on GitHub. Your feedback is invaluable!
 
 ---
+
+## License
+
+RainSyntax is licensed under the GNU General Public License, version 2 only
+(`GPL-2.0-only`). See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
+for the original MIT-licensed work this fork is based on.

@@ -1,0 +1,14 @@
+.agents/**
+.vscode/**
+.gitattributes
+.gitignore
+AGENTS.md
+dprint.json
+tsconfig.json
+package-lock.json
+node_modules/**
+src/**
+out/**
+build/**/*.vsix
+build/**/*.map
+**/*.ts

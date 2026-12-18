@@ -54,8 +54,9 @@ Como publicar o fork sob GPL v2.0 sem problema jurídico?
 
 ## Situação
 
-- Nenhum arquivo do projeto foi alterado.
-- Geração de código ainda não autorizada.
+- GPL-2.0-only aprovada pelo dono em 2026-12-18.
+- Feito: `LICENSE` (texto oficial GPL v2), `LICENSES/MIT-NSTechBytes.txt` (MIT original), `THIRD-PARTY-NOTICES.md`, campo `license` no package.json, cabeçalhos SPDX nos arquivos de `src/`.
+- Pendente: textos do hover e do autocomplete ainda são do upstream (MIT) ou próprios; revisar se algum trecho veio do manual do Rainmeter (CC BY-NC-SA).
 
 ## Fontes
 

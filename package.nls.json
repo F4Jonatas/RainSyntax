@@ -1,0 +1,18 @@
+{
+	"extension.description": "Snippets, syntax highlighting, hover, autocomplete and logs for Rainmeter skins.",
+	"command.toggleAutoRefresh.title": "Toggle AutoRefresh Rainmeter",
+	"command.changeRainmeterPath.title": "Change Rainmeter Path",
+	"command.changeRefreshMode.title": "Rainmeter Refresh Mode",
+	"command.openSettings.title": "Open RainSyntax Settings",
+	"command.openLogViewer.title": "View Rainmeter Logs",
+	"command.changeLogPath.title": "Change Rainmeter Log Path",
+	"config.title": "RainSyntax",
+	"config.autoRefreshOnSave.description": "Automatically refresh Rainmeter skins when an INI, INC or NEK file is saved.",
+	"config.refreshMode.description": "Choose between refreshing all skins or only the specific skin being edited.",
+	"config.refreshMode.enum.all": "Refresh all skins.",
+	"config.refreshMode.enum.specific": "Refresh only the skin of the saved file.",
+	"config.rainmeterPath.description": "Path to the Rainmeter executable.",
+	"config.logPath.description": "Path to Rainmeter.log. Leave empty to use %APPDATA%\\Rainmeter\\Rainmeter.log.",
+	"viewContainer.title": "RainSyntax",
+	"view.menu.name": "Menu"
+}
