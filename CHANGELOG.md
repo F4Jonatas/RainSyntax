@@ -10,6 +10,9 @@
  - Completion fixes: correct values for `StringAlign`, `ImageCrop`, `Plugin`, `Measure` and others; `FontWeight` and `MouseActionCursor` now complete.
  - Validation fixes: case-insensitive duplicates, keys before `Meter=`, `.inc` files, validation on open, `MiddleMouse*` actions.
  - Formatter keeps comments and blank lines; hover ignores `[!Bang]` and values; shape snippets and the comment grammar fixed.
+ - Rainmeter Logs keeps the type and the time written by Rainmeter; crashes appear as `FATAL`.
+ - Outline lists the options of every section; added the "Get started" walkthrough; removed the status bar buttons.
+ - `npm run package` writes the VSIX to `dist/` and removes `build/`.
  - Relicensed under GPL-2.0-only (upstream MIT notice preserved).
  - Color picker only detects real color options; removed the bundled theme; added SDoc tag tooltips.
 

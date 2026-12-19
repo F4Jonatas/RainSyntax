@@ -15,7 +15,8 @@
 
 /**
  * Outline ("Code Structure") of a skin file: one symbol per section, with the
- * variables of `[Variables]` as children.
+ * options (keys) of each section as children. The options of `[Variables]` are
+ * shown as variables.
  *
  * @file documentSymbols.ts
  * @module documentSymbols
@@ -32,7 +33,7 @@ interface SectionInfo {
 	meter?: string;
 	measure?: string;
 	hasMeterStyle: boolean;
-	variables: { name: string; value: string; line: number; start: number }[];
+	options: { name: string; value: string; line: number; start: number }[];
 }
 
 /**
@@ -102,7 +103,7 @@ export function provideDocumentSymbols(document: vscode.TextDocument): vscode.Do
 				headerStart: text.indexOf("[") + 1,
 				lastLine: line,
 				hasMeterStyle: false,
-				variables: [],
+				options: [],
 			};
 			sections.push(current);
 			continue;
@@ -129,16 +130,8 @@ export function provideDocumentSymbols(document: vscode.TextDocument): vscode.Do
 			case "meterstyle":
 				current.hasMeterStyle = true;
 				break;
-			default:
-				if (current.name.toLowerCase() === "variables" && !key.startsWith("@")) {
-					current.variables.push({
-						name: key,
-						value,
-						line,
-						start: text.indexOf(key),
-					});
-				}
 		}
+		current.options.push({ name: key, value, line, start: text.indexOf(key) });
 	}
 
 	return sections.map((section) => {
@@ -161,12 +154,15 @@ export function provideDocumentSymbols(document: vscode.TextDocument): vscode.Do
 			range,
 			selection,
 		);
-		symbol.children = section.variables.map((variable) => {
+		const optionKind = section.name.toLowerCase() === "variables"
+			? vscode.SymbolKind.Variable
+			: vscode.SymbolKind.Property;
+		symbol.children = section.options.map((variable) => {
 			const lineRange = document.lineAt(variable.line).range;
 			return new vscode.DocumentSymbol(
 				variable.name,
 				variable.value,
-				vscode.SymbolKind.Variable,
+				optionKind,
 				lineRange,
 				new vscode.Range(
 					variable.line,

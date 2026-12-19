@@ -114,6 +114,15 @@ export function activate(context: vscode.ExtensionContext): void {
 			() => openLogViewerPanel(context),
 		),
 		vscode.commands.registerCommand("rainSyntax.changeLogPath", () => changeLogPath()),
+		vscode.commands.registerCommand(
+			"rainSyntax.openWalkthrough",
+			() =>
+				vscode.commands.executeCommand(
+					"workbench.action.openWalkthrough",
+					`${context.extension.id}#rainSyntax.walkthrough`,
+					false,
+				),
+		),
 	);
 
 	autoRefresh(context);

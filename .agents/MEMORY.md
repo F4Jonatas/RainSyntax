@@ -39,7 +39,7 @@ Obrigatórias. Seguir à risca em todas as respostas.
 
 - Fork do RainSyntax, versão 0.1.0: extensão do VS Code para skins Rainmeter (.ini, .inc, .nek).
 - Upstream: https://github.com/NSTechBytes/rainsyntax (MIT, copyright 2024 NS Tech Bytes).
-- Fork: https://github.com/F4Jonatas/RainSyntax. O código está em TypeScript em `src/`, compilado para `build/` (sem pasta `out/`).
+- Fork: https://github.com/F4Jonatas/RainSyntax. O código está em TypeScript em `src/`, compilado para `build/` (pasta temporária, ignorada pelo git; sem pasta `out/`).
 
 ## Índice
 
@@ -60,11 +60,11 @@ Obrigatórias. Seguir à risca em todas as respostas.
 - Em estudo: navegação para a definição de variáveis (go to definition).
 - v0.1.5: `.agents/` e `AGENTS.md` no repositório.
 - 0.2.0 (commit do dono): versão, `.gitattributes`, `.vscode/*`.
-- Migração para TypeScript (não commitada): fontes em `src/`, saída `build/` (tsc, strict), VSIX em `build/` (`npm run package`).
+- TypeScript: fontes em `src/`, saída `build/` (tsc, strict). `npm run package` gera o VSIX em `dist/` (versionado) e apaga `build/`.
 - l10n en e pt-br: `package.nls*.json` (manifesto) e `l10n/bundle.l10n*.json` (`npm run l10n:export` gera o inglês; pt-br é manual). Descrições de chaves do hover, autocomplete e variáveis ficam em inglês.
 - Sidebar (Activity Bar, container `rainsyntax`, view `rainSyntax.menu`): item Configurações (abre o painel webview `src/settingsPanel.ts`) e item Layout (inativo, ideia futura).
 - Configurações centralizadas em `src/config.ts` (`rainSyntax.*`, incluindo `logPath`).
-- `.vscodeignore` exclui src, .agents, node_modules; `.gitignore` ignora `node_modules/` e `build/*.js`.
+- `.vscodeignore` exclui src, .agents, node_modules; `.gitignore` ignora `node_modules/` e `build/`.
 - Variáveis (`src/variables.ts`): índice de `[Variables]` do arquivo, de `@include` (resolvido com built-ins e variáveis já lidas; arquivos UTF-16 suportados) e de outros arquivos da skin (varredura da root config, cache de 5 s). Hover mostra valor, valor resolvido, definições duplicadas e link; F12 / Ctrl+clique vai à definição (e ao arquivo do `@include`). Valor efetivo = última definição lida (regra do fórum: a última declaração vence; não confirmado na documentação oficial). Built-ins têm valor real calculado a partir do caminho do arquivo, de `Rainmeter.ini` e da setting `rainmeterPath`; `#CURRENTSECTION#` vem da posição do cursor; variáveis de monitor e geometria só em runtime.
 - v0.2.2/v0.2.3 (publicados): canal de log iniciado na ativação, `npm run package` remove os `.js` de `build/` (fica só o `.vsix`, versionado), `.gitattributes` com `*.vsix binary` (sem isso o `* text eol=lf` corrompe o vsix).
 - Não commitado ainda: completar `#Var#`, view "Rainmeter Variables" na aba Debug (`src/variablesView.ts`), `src/optionData.ts` como fonte única (hover, autocomplete e validação), validação/formatter/hover/snippets corrigidos.
@@ -76,3 +76,8 @@ Obrigatórias. Seguir à risca em todas as respostas.
 - GPL-2.0-only ou GPL-2.0-or-later (assumido GPL-2.0-only até confirmação).
 - Novo nome, publisher e ícone do fork.
 - Navegação (Outline e go to definition).
+- Log: canal de saída simples (não LogOutputChannel); cada linha mantém tipo e hora do Rainmeter (`ERRO (hh:mm:ss.mmm) ...`); linhas da extensão e crashes usam o mesmo formato (`NOTE`, `WARN`, `FATAL`). Filtro por texto do painel Saída (`ERRO,WARN`, `!DBUG`).
+- Outline (`src/documentSymbols.ts`): seções com as options como filhos; `[Variables]` usa o tipo variável.
+- Walkthrough "Primeiros passos" (`walkthrough/*.md`, comando `rainSyntax.openWalkthrough`); o conteúdo em markdown está só em inglês.
+- Botões da barra de status removidos.
+- Preferência do dono: não repetir pergunta que ficou sem resposta.

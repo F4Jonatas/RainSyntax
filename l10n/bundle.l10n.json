@@ -110,8 +110,6 @@
 	"Values": "Values",
 	"Example": "Example",
 	"**{0}** is an unknown SDoc tag. Unknown tags raise a warning, never an error.": "**{0}** is an unknown SDoc tag. Unknown tags raise a warning, never an error.",
-	"Set Log Level": "Set Log Level",
-	"Rainmeter wrote debug lines, but the \"Rainmeter Logs\" channel hides them. Set its log level to Debug.": "Rainmeter wrote debug lines, but the \"Rainmeter Logs\" channel hides them. Set its log level to Debug.",
 	"Could not read {0}: {1}": "Could not read {0}: {1}",
 	"Log watcher error: {0}": "Log watcher error: {0}",
 	"Could not watch {0}: {1}": "Could not watch {0}: {1}",

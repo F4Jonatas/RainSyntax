@@ -22,8 +22,8 @@
 		"vscode:prepublish": "npm run compile",
 		"compile": "tsc -p .",
 		"watch": "tsc -watch -p .",
-		"clean": "node -e \"for (const f of require('fs').readdirSync('build')) if (/\\.(js|map)$/.test(f)) require('fs').rmSync('build/'+f)\"",
-		"package": "vsce package --no-dependencies --out build/ && npm run clean",
+		"clean": "node -e \"require('fs').rmSync('build', { recursive: true, force: true })\"",
+		"package": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\" && vsce package --no-dependencies --out dist/ && npm run clean",
 		"l10n:export": "vscode-l10n-dev export --outDir l10n src",
 		"format": "dprint fmt",
 		"format:check": "dprint check"
@@ -64,6 +64,10 @@
 			{
 				"command": "rainSyntax.formatRainmeterFile",
 				"title": "%command.formatRainmeterFile.title%"
+			},
+			{
+				"command": "rainSyntax.openWalkthrough",
+				"title": "%command.openWalkthrough.title%"
 			}
 		],
 		"viewsContainers": {
@@ -171,6 +175,79 @@
 			{
 				"language": "rainmeter",
 				"path": "./snippets/content/bangs.json"
+			}
+		],
+		"walkthroughs": [
+			{
+				"id": "rainSyntax.walkthrough",
+				"title": "%walkthrough.title%",
+				"description": "%walkthrough.description%",
+				"steps": [
+					{
+						"id": "syntax",
+						"title": "%walkthrough.syntax.title%",
+						"description": "%walkthrough.syntax.description%",
+						"media": {
+							"markdown": "walkthrough/syntax.md"
+						}
+					},
+					{
+						"id": "hover",
+						"title": "%walkthrough.hover.title%",
+						"description": "%walkthrough.hover.description%",
+						"media": {
+							"markdown": "walkthrough/hover.md"
+						}
+					},
+					{
+						"id": "completion",
+						"title": "%walkthrough.completion.title%",
+						"description": "%walkthrough.completion.description%",
+						"media": {
+							"markdown": "walkthrough/completion.md"
+						}
+					},
+					{
+						"id": "validation",
+						"title": "%walkthrough.validation.title%",
+						"description": "%walkthrough.validation.description%",
+						"media": {
+							"markdown": "walkthrough/validation.md"
+						}
+					},
+					{
+						"id": "color",
+						"title": "%walkthrough.color.title%",
+						"description": "%walkthrough.color.description%",
+						"media": {
+							"markdown": "walkthrough/color.md"
+						}
+					},
+					{
+						"id": "variables",
+						"title": "%walkthrough.variables.title%",
+						"description": "%walkthrough.variables.description%",
+						"media": {
+							"markdown": "walkthrough/variables.md"
+						}
+					},
+					{
+						"id": "logs",
+						"title": "%walkthrough.logs.title%",
+						"description": "%walkthrough.logs.description%",
+						"media": {
+							"markdown": "walkthrough/logs.md"
+						}
+					},
+					{
+						"id": "settings",
+						"title": "%walkthrough.settings.title%",
+						"description": "%walkthrough.settings.description%",
+						"media": {
+							"markdown": "walkthrough/settings.md"
+						}
+					}
+				]
 			}
 		]
 	},

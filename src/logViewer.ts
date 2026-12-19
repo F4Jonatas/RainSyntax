@@ -8,10 +8,11 @@
 /**
  * Rainmeter log output.
  *
- * Streams `Rainmeter.log` into a native VS Code log output channel. Only the
+ * Streams `Rainmeter.log` into a native VS Code output channel, keeping the
+ * type and the time that Rainmeter wrote. Only the
  * bytes appended since the last read are processed. Crashes of `Rainmeter.exe`
  * are pushed from the Windows Application event log and written to the same
- * channel as errors tagged `[FATAL]`.
+ * channel as `FATAL` lines, in the same `TYPE (time) message` layout.
  *
  * @file logViewer.ts
  * @module logViewer
@@ -63,8 +64,8 @@ while ($true) {
 }
 `;
 
-/** Log level methods of the output channel used for Rainmeter lines. */
-type LogLevel = "error" | "warn" | "info" | "debug";
+/** Types written by the extension itself, in the Rainmeter layout. */
+type OwnType = "FATAL" | "WARN" | "NOTE";
 
 /** Handle used to stop following a file. */
 interface Tailer {
@@ -80,7 +81,7 @@ interface CrashEvent {
 	pid: string;
 }
 
-let channel: vscode.LogOutputChannel | null = null;
+let channel: vscode.OutputChannel | null = null;
 let tailer: Tailer | null = null;
 let crashProcess: ChildProcessWithoutNullStreams | null = null;
 
@@ -98,73 +99,37 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Maps a Rainmeter log line to a VS Code log level.
+ * Formats a time like Rainmeter does (`HH:MM:SS.mmm`).
  *
- * @param line Raw log line.
- * @returns Log level method name.
+ * @param date Moment to format.
+ * @returns The time text.
  */
-function getLogLevel(line: string): LogLevel {
-	const levels: Record<string, LogLevel> = {
-		ERRO: "error",
-		WARN: "warn",
-		NOTE: "info",
-		DBUG: "debug",
-	};
-	const prefix = /^\s*(ERRO|WARN|NOTE|DBUG)\b/.exec(line);
-	if (prefix) {
-		return levels[prefix[1]];
-	}
-	if (/\bERRO\b/.test(line)) {
-		return "error";
-	}
-	if (/\bWARN\b/.test(line)) {
-		return "warn";
-	}
-	if (/\b(DBUG|DEBUG)\b/i.test(line)) {
-		return "debug";
-	}
-	return "info";
+function clock(date: Date = new Date()): string {
+	const pad = (value: number, size = 2): string => String(value).padStart(size, "0");
+	return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${
+		pad(date.getMilliseconds(), 3)
+	}`;
 }
 
 /**
- * Writes one Rainmeter log line to the output channel.
+ * Writes a line made by the extension, in the layout of the Rainmeter log.
+ *
+ * @param type Type shown at the start of the line.
+ * @param message Text of the line.
+ * @param date Moment of the event.
+ */
+function writeOwn(type: OwnType, message: string, date?: Date): void {
+	channel?.appendLine(`${type} (${clock(date)}) ${message}`);
+}
+
+/**
+ * Writes one Rainmeter log line to the output channel, as Rainmeter wrote it.
  *
  * @param line Raw log line.
  */
 function writeLine(line: string): void {
 	lastLine = line;
-	const level = getLogLevel(line);
-	if (level === "debug" && channel && channel.logLevel > vscode.LogLevel.Debug) {
-		notifyHiddenDebug();
-	}
-	channel?.[level](line);
-}
-
-/** Whether the user was already told that debug lines are hidden. */
-let hiddenDebugNotified = false;
-
-/**
- * Tells the user, once per session, that Rainmeter debug lines are hidden by
- * the log level of the output channel (VS Code drops them before showing).
- */
-function notifyHiddenDebug(): void {
-	if (hiddenDebugNotified) {
-		return;
-	}
-	hiddenDebugNotified = true;
-	const action = vscode.l10n.t("Set Log Level");
-	void vscode.window
-		.showInformationMessage(
-			vscode.l10n.t(
-				"Rainmeter wrote debug lines, but the \"Rainmeter Logs\" channel hides them. Set its log level to Debug.",
-			),
-			action,
-		)
-		.then((choice) => {
-			if (choice === action) {
-				void vscode.commands.executeCommand("workbench.action.setLogLevel");
-			}
-		});
+	channel?.appendLine(line);
 }
 
 /**
@@ -319,20 +284,22 @@ function reportCrash(json: string): void {
 	}
 	try {
 		const crash = JSON.parse(json) as CrashEvent;
-		channel?.error(
-			"[FATAL] "
-				+ vscode.l10n.t(
-					"Rainmeter.exe crashed: exception {0} in {1} at offset {2} (pid {3}, {4}). Last log line: {5}",
-					crash.code,
-					crash.module,
-					crash.offset,
-					crash.pid,
-					crash.time,
-					lastLine || "n/a",
-				),
+		const when = new Date(crash.time);
+		writeOwn(
+			"FATAL",
+			vscode.l10n.t(
+				"Rainmeter.exe crashed: exception {0} in {1} at offset {2} (pid {3}, {4}). Last log line: {5}",
+				crash.code,
+				crash.module,
+				crash.offset,
+				crash.pid,
+				crash.time,
+				lastLine || "n/a",
+			),
+			Number.isNaN(when.getTime()) ? undefined : when,
 		);
 	} catch {
-		channel?.warn(vscode.l10n.t("Crash watcher: unexpected output: {0}", json));
+		writeOwn("WARN", vscode.l10n.t("Crash watcher: unexpected output: {0}", json));
 	}
 }
 
@@ -362,10 +329,11 @@ function startCrashWatcher(): void {
 	});
 	child.stderr.setEncoding("utf8");
 	child.stderr.on("data", (chunk: string) => {
-		channel?.warn(vscode.l10n.t("Crash watcher: {0}", chunk.trim()));
+		writeOwn("WARN", vscode.l10n.t("Crash watcher: {0}", chunk.trim()));
 	});
 	child.on("error", (error) => {
-		channel?.warn(
+		writeOwn(
+			"WARN",
 			vscode.l10n.t("Crash watcher could not start: {0}", errorMessage(error)),
 		);
 		crashProcess = null;
@@ -384,7 +352,8 @@ function startTailer(): void {
 
 	const logPath = getLogPath();
 	if (!logPath) {
-		channel?.warn(
+		writeOwn(
+			"WARN",
 			vscode.l10n.t(
 				"Rainmeter.log path is unknown (APPDATA is not set). Set rainSyntax.logPath or run \"RainSyntax: Change Rainmeter Log Path\".",
 			),
@@ -392,8 +361,8 @@ function startTailer(): void {
 		return;
 	}
 
-	channel?.info(vscode.l10n.t("Following {0}", logPath));
-	tailer = createTailer(logPath, writeLine, (message) => channel?.warn(message));
+	writeOwn("NOTE", vscode.l10n.t("Following {0}", logPath));
+	tailer = createTailer(logPath, writeLine, (message) => writeOwn("WARN", message));
 }
 
 /**
@@ -406,7 +375,7 @@ function ensureStarted(context: vscode.ExtensionContext): void {
 		return;
 	}
 
-	channel = vscode.window.createOutputChannel("Rainmeter Logs", { log: true });
+	channel = vscode.window.createOutputChannel("Rainmeter Logs");
 	context.subscriptions.push(
 		vscode.workspace.onDidChangeConfiguration((event) => {
 			if (channel && affectsSetting(event, "logPath")) {

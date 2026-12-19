@@ -9,6 +9,6 @@ package-lock.json
 node_modules/**
 src/**
 out/**
-build/**/*.vsix
-build/**/*.map
+dist/**
 **/*.ts
+build/**/*.map

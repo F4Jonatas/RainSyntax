@@ -18,7 +18,7 @@ Language support for [Rainmeter](https://www.rainmeter.net/) skins (`.ini`, `.in
 - **Color picker** on options that take a color (`R,G,B[,A]` and `RRGGBB[AA]`).
 - **Formatter** that trims keys and values and keeps comments and sections in place.
 - **Auto refresh** of the skin when a file is saved (all skins or only the saved one).
-- **Rainmeter Logs** Output channel that follows `Rainmeter.log` (levels ERRO, WARN, NOTE and DBUG) and reports `Rainmeter.exe` crashes.
+- **Rainmeter Logs** Output channel that follows `Rainmeter.log` with the type and time written by Rainmeter (ERRO, WARN, NOTE, DBUG) and reports `Rainmeter.exe` crashes as FATAL. Use the Output filter to pick types, e.g. `ERRO,WARN` or `!DBUG`.
 - **SDoc** tooltips for the Skin Documentation comment tags.
 - **Settings panel** in the RainSyntax Activity Bar menu.
 - English and Brazilian Portuguese (`pt-br`) interface.
@@ -39,7 +39,7 @@ Rainmeter runs on Windows only: auto refresh, the log path and the crash report 
 ```
 npm install
 npm run compile      # src/ -> build/
-npm run package      # builds build/rainsyntax-<version>.vsix
+npm run package      # builds dist/rainsyntax-<version>.vsix and removes build/
 npm run format       # dprint
 npm run l10n:export  # updates l10n/bundle.l10n.json
 ```
