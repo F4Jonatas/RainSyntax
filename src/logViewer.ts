@@ -133,7 +133,38 @@ function getLogLevel(line: string): LogLevel {
  */
 function writeLine(line: string): void {
 	lastLine = line;
-	channel?.[getLogLevel(line)](line);
+	const level = getLogLevel(line);
+	if (level === "debug" && channel && channel.logLevel > vscode.LogLevel.Debug) {
+		notifyHiddenDebug();
+	}
+	channel?.[level](line);
+}
+
+/** Whether the user was already told that debug lines are hidden. */
+let hiddenDebugNotified = false;
+
+/**
+ * Tells the user, once per session, that Rainmeter debug lines are hidden by
+ * the log level of the output channel (VS Code drops them before showing).
+ */
+function notifyHiddenDebug(): void {
+	if (hiddenDebugNotified) {
+		return;
+	}
+	hiddenDebugNotified = true;
+	const action = vscode.l10n.t("Set Log Level");
+	void vscode.window
+		.showInformationMessage(
+			vscode.l10n.t(
+				"Rainmeter wrote debug lines, but the \"Rainmeter Logs\" channel hides them. Set its log level to Debug.",
+			),
+			action,
+		)
+		.then((choice) => {
+			if (choice === action) {
+				void vscode.commands.executeCommand("workbench.action.setLogLevel");
+			}
+		});
 }
 
 /**

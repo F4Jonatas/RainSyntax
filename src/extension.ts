@@ -16,6 +16,7 @@ import * as vscode from "vscode";
 import { provideCompletionItems } from "./autocomplete";
 import { autoRefresh } from "./autorefresh";
 import { colorProvider, colorSelector } from "./colorFunctions";
+import { provideDocumentSymbols } from "./documentSymbols";
 import { formatRainmeterFile } from "./formatter";
 import { createHoverProvider, describeBuiltinVariable } from "./hoverProvider";
 import {
@@ -47,32 +48,6 @@ function formatWholeDocument(document: vscode.TextDocument): vscode.TextEdit {
 		new vscode.Range(document.positionAt(0), document.positionAt(fullText.length)),
 		formatRainmeterFile(fullText),
 	);
-}
-
-/**
- * Creates a status bar button.
- *
- * @param priority Position priority (higher is further left).
- * @param text Button text.
- * @param tooltip Button tooltip.
- * @param command Command run on click.
- * @returns The shown status bar item.
- */
-function createStatusButton(
-	priority: number,
-	text: string,
-	tooltip: string,
-	command: string,
-): vscode.StatusBarItem {
-	const button = vscode.window.createStatusBarItem(
-		vscode.StatusBarAlignment.Left,
-		priority,
-	);
-	button.text = text;
-	button.tooltip = tooltip;
-	button.command = command;
-	button.show();
-	return button;
 }
 
 /**
@@ -113,6 +88,9 @@ export function activate(context: vscode.ExtensionContext): void {
 		),
 		vscode.languages.registerColorProvider(colorSelector, colorProvider),
 		vscode.languages.registerHoverProvider(RAINMETER_FILES, createHoverProvider()),
+		vscode.languages.registerDocumentSymbolProvider(RAINMETER_FILES, {
+			provideDocumentSymbols: (document) => provideDocumentSymbols(document),
+		}),
 		vscode.languages.registerDefinitionProvider(RAINMETER_FILES, {
 			provideDefinition: (document, position) =>
 				provideVariableDefinition(document, position),
@@ -136,18 +114,6 @@ export function activate(context: vscode.ExtensionContext): void {
 			() => openLogViewerPanel(context),
 		),
 		vscode.commands.registerCommand("rainSyntax.changeLogPath", () => changeLogPath()),
-		createStatusButton(
-			100,
-			vscode.l10n.t(" 💧 RainSyntax Settings"),
-			vscode.l10n.t("Click to open RainSyntax Settings"),
-			"rainSyntax.openSettings",
-		),
-		createStatusButton(
-			99,
-			vscode.l10n.t("📄 Rainmeter Logs"),
-			vscode.l10n.t("Open Rainmeter Logs"),
-			"rainSyntax.openLogViewer",
-		),
 	);
 
 	autoRefresh(context);
