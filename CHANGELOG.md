@@ -1,4 +1,4 @@
-# Version 0.2.1
+# Version 0.2.2
  - Rewritten in TypeScript (`src/` compiled to `build/`).
  - Added localization (English and Brazilian Portuguese).
  - Added Activity Bar menu with a Settings panel (Layout item reserved for the future).

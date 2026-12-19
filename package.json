@@ -1,7 +1,7 @@
 {
 	"name": "rainsyntax",
 	"displayName": "RainSyntax",
-	"version": "0.2.0",
+	"version": "0.2.2",
 	"description": "%extension.description%",
 	"categories": [
 		"Snippets",
@@ -22,8 +22,8 @@
 		"vscode:prepublish": "npm run compile",
 		"compile": "tsc -p .",
 		"watch": "tsc -watch -p .",
-		"clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\"",
-		"package": "npm run clean && vsce package --no-dependencies --out build/",
+		"clean": "node -e \"for (const f of require('fs').readdirSync('build')) if (/\\.(js|map)$/.test(f)) require('fs').rmSync('build/'+f)\"",
+		"package": "vsce package --no-dependencies --out build/ && npm run clean",
 		"l10n:export": "vscode-l10n-dev export --outDir l10n src",
 		"format": "dprint fmt",
 		"format:check": "dprint check"

@@ -18,7 +18,12 @@ import { autoRefresh } from "./autorefresh";
 import { colorProvider, colorSelector } from "./colorFunctions";
 import { formatRainmeterFile } from "./formatter";
 import { createHoverProvider } from "./hoverProvider";
-import { changeLogPath, migrateLegacyLogPath, openLogViewerPanel } from "./logViewer";
+import {
+	changeLogPath,
+	migrateLegacyLogPath,
+	openLogViewerPanel,
+	startLogViewer,
+} from "./logViewer";
 import { createFoldingProvider } from "./sectionFoldingProvider";
 import { registerRainmeterCommands } from "./settings";
 import { registerSettingsPanel } from "./settingsPanel";
@@ -77,7 +82,7 @@ function createStatusButton(
 export function activate(context: vscode.ExtensionContext): void {
 	console.log("RainSyntax extension is now active!");
 
-	void migrateLegacyLogPath(context);
+	void migrateLegacyLogPath(context).then(() => startLogViewer(context));
 
 	const diagnosticsCollection = vscode.languages.createDiagnosticCollection("rainmeter");
 

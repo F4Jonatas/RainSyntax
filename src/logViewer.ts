@@ -418,7 +418,17 @@ export async function migrateLegacyLogPath(
 }
 
 /**
- * Opens the Rainmeter log output channel and starts following the log.
+ * Creates the "Rainmeter Logs" output channel and starts following the log, so
+ * the channel is listed in the Output panel without any extra step.
+ *
+ * @param context Extension context.
+ */
+export function startLogViewer(context: vscode.ExtensionContext): void {
+	ensureStarted(context);
+}
+
+/**
+ * Shows the Rainmeter log output channel, starting it first when needed.
  *
  * @param context Extension context.
  */
