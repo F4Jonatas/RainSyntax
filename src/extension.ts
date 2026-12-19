@@ -17,7 +17,7 @@ import { provideCompletionItems } from "./autocomplete";
 import { autoRefresh } from "./autorefresh";
 import { colorProvider, colorSelector } from "./colorFunctions";
 import { formatRainmeterFile } from "./formatter";
-import { createHoverProvider } from "./hoverProvider";
+import { createHoverProvider, describeBuiltinVariable } from "./hoverProvider";
 import {
 	changeLogPath,
 	migrateLegacyLogPath,
@@ -29,7 +29,8 @@ import { registerRainmeterCommands } from "./settings";
 import { registerSettingsPanel } from "./settingsPanel";
 import { registerSidebar } from "./sidebar";
 import { validateDocument } from "./validation";
-import { provideVariableDefinition } from "./variables";
+import { provideVariableCompletions, provideVariableDefinition } from "./variables";
+import { registerVariablesView } from "./variablesView";
 
 /** Selector of the files handled by the language features. */
 const RAINMETER_FILES: vscode.DocumentSelector = { scheme: "file", language: "rainmeter" };
@@ -86,21 +87,30 @@ export function activate(context: vscode.ExtensionContext): void {
 
 	const diagnosticsCollection = vscode.languages.createDiagnosticCollection("rainmeter");
 
+	const validate = (document: vscode.TextDocument): void => {
+		if (document.languageId === "rainmeter") {
+			diagnosticsCollection.set(document.uri, validateDocument(document));
+		}
+	};
+	vscode.workspace.textDocuments.forEach(validate);
+
 	context.subscriptions.push(
 		diagnosticsCollection,
 		vscode.languages.registerCompletionItemProvider(
 			RAINMETER_FILES,
 			{
 				provideCompletionItems: (document, position) =>
-					provideCompletionItems(document, position),
+					provideVariableCompletions(document, position, describeBuiltinVariable)
+						?? provideCompletionItems(document, position),
 			},
 			"=",
+			"#",
 		),
-		vscode.workspace.onDidChangeTextDocument((event) => {
-			if (event.document.languageId === "rainmeter") {
-				diagnosticsCollection.set(event.document.uri, validateDocument(event.document));
-			}
-		}),
+		vscode.workspace.onDidChangeTextDocument((event) => validate(event.document)),
+		vscode.workspace.onDidOpenTextDocument(validate),
+		vscode.workspace.onDidCloseTextDocument((document) =>
+			diagnosticsCollection.delete(document.uri)
+		),
 		vscode.languages.registerColorProvider(colorSelector, colorProvider),
 		vscode.languages.registerHoverProvider(RAINMETER_FILES, createHoverProvider()),
 		vscode.languages.registerDefinitionProvider(RAINMETER_FILES, {
@@ -144,6 +154,7 @@ export function activate(context: vscode.ExtensionContext): void {
 	registerRainmeterCommands(context);
 	registerSettingsPanel(context);
 	registerSidebar(context);
+	registerVariablesView(context);
 }
 
 /** This method is called when the extension is deactivated. */

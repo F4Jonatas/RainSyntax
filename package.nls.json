@@ -14,5 +14,7 @@
 	"config.rainmeterPath.description": "Path to the Rainmeter executable.",
 	"config.logPath.description": "Path to Rainmeter.log. Leave empty to use %APPDATA%\\Rainmeter\\Rainmeter.log.",
 	"viewContainer.title": "RainSyntax",
-	"view.menu.name": "Menu"
+	"view.menu.name": "Menu",
+	"view.variables.name": "Rainmeter Variables",
+	"command.formatRainmeterFile.title": "RainSyntax: Format Rainmeter File"
 }

@@ -66,6 +66,8 @@ Obrigatórias. Seguir à risca em todas as respostas.
 - Configurações centralizadas em `src/config.ts` (`rainSyntax.*`, incluindo `logPath`).
 - `.vscodeignore` exclui src, .agents, node_modules; `.gitignore` ignora `node_modules/` e `build/*.js`.
 - Variáveis (`src/variables.ts`): índice de `[Variables]` do arquivo, de `@include` (resolvido com built-ins e variáveis já lidas; arquivos UTF-16 suportados) e de outros arquivos da skin (varredura da root config, cache de 5 s). Hover mostra valor, valor resolvido, definições duplicadas e link; F12 / Ctrl+clique vai à definição (e ao arquivo do `@include`). Valor efetivo = última definição lida (regra do fórum: a última declaração vence; não confirmado na documentação oficial). Built-ins têm valor real calculado a partir do caminho do arquivo, de `Rainmeter.ini` e da setting `rainmeterPath`; `#CURRENTSECTION#` vem da posição do cursor; variáveis de monitor e geometria só em runtime.
+- v0.2.2/v0.2.3 (publicados): canal de log iniciado na ativação, `npm run package` remove os `.js` de `build/` (fica só o `.vsix`, versionado), `.gitattributes` com `*.vsix binary` (sem isso o `* text eol=lf` corrompe o vsix).
+- Não commitado ainda: completar `#Var#`, view "Rainmeter Variables" na aba Debug (`src/variablesView.ts`), `src/optionData.ts` como fonte única (hover, autocomplete e validação), validação/formatter/hover/snippets corrigidos.
 - Licença: GPL-2.0-only aplicada (LICENSE, LICENSES/, THIRD-PARTY-NOTICES.md, campo license).
 - Verificação feita só com mock do VS Code e `tsc`; painel, sidebar e watcher de crash (Windows) não testados no VS Code real.
 

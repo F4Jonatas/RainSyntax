@@ -76,6 +76,12 @@ Baseada em leitura estática dos arquivos enviados. Nada foi executado.
 - A associação de todo .ini ao Rainmeter gera falsos erros em outros projetos.
 - README anuncia recursos que não existem (paleta de cores, snippets e regras personalizáveis).
 
+## Estado em 2026-12-19
+
+- Corrigidos (autocomplete, validação, formatter, hover, snippets de Shape, tabstops, gramática, comando de formatação, license, README).
+- Fonte única: `src/optionData.ts` (hover, autocomplete e validação).
+- Não corrigidos: modo "specific" ao salvar .inc/.nek (atualiza tudo, pode ser intencional); associação de todo .ini ao Rainmeter; validação de meters além de String e Image.
+
 ## Melhorias propostas (em ordem)
 
 1. Corrigir bugs: autocomplete, "@include", formatter, ";" na gramática, snippets de Shape e achados adicionais.

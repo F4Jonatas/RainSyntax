@@ -404,10 +404,10 @@
     "body": "!ToggleMeasure",
     "description": "Inserts the !ToggleMeasure bang to toggle a measure."
   },
-  "PauseMeasure Bang": {
-    "prefix": "PauseMeasure",
-    "body": "PauseMeasure",
-    "description": "Inserts the PauseMeasure bang to pause a measure."
+  "!PauseMeasure Bang": {
+    "prefix": "!PauseMeasure",
+    "body": "!PauseMeasure",
+    "description": "Inserts the !PauseMeasure bang to pause a measure."
   },
   "!UnpauseMeasure Bang": {
     "prefix": "!UnpauseMeasure",
@@ -444,10 +444,10 @@
     "body": "!ToggleMeasureGroup",
     "description": "Inserts the !ToggleMeasureGroup bang to toggle a group of measures."
   },
-  "PauseMeasureGroup Bang": {
-    "prefix": "PauseMeasureGroup",
-    "body": "PauseMeasureGroup",
-    "description": "Inserts the PauseMeasureGroup bang to pause a group of measures."
+  "!PauseMeasureGroup Bang": {
+    "prefix": "!PauseMeasureGroup",
+    "body": "!PauseMeasureGroup",
+    "description": "Inserts the !PauseMeasureGroup bang to pause a group of measures."
   },
   "!UnpauseMeasureGroup Bang": {
     "prefix": "!UnpauseMeasureGroup",

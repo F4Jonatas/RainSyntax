@@ -60,6 +60,10 @@
 				"command": "rainSyntax.changeLogPath",
 				"title": "%command.changeLogPath.title%",
 				"category": "RainSyntax"
+			},
+			{
+				"command": "rainSyntax.formatRainmeterFile",
+				"title": "%command.formatRainmeterFile.title%"
 			}
 		],
 		"viewsContainers": {
@@ -76,6 +80,14 @@
 				{
 					"id": "rainSyntax.menu",
 					"name": "%view.menu.name%"
+				}
+			],
+			"debug": [
+				{
+					"id": "rainSyntax.variables",
+					"name": "%view.variables.name%",
+					"when": "rainSyntax.hasRainmeterFile",
+					"icon": "images/activitybar.svg"
 				}
 			]
 		},

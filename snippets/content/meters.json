@@ -6,11 +6,11 @@
       "Meter=String",
       "Text=",
       "FontSize=",
-      "FontColor",
-      "FontWeight",
-      "FontFace",
-      "Antialias",
-      "DynamicVariables"
+      "FontColor=",
+      "FontWeight=",
+      "FontFace=",
+      "Antialias=1",
+      "DynamicVariables=0"
     ],
     "description": "Creates a String Meter."
   },
@@ -19,7 +19,7 @@
     "body": [
       "[Rectangle_Shape]",
       "Meter=Shape",
-      "Shape=Rectangle 0,0,Width,Height,Round|StrokeWidth Width|FillColor Color|StrokeColor Color",
+      "Shape=Rectangle 0,0,100,100,0|StrokeWidth 1|Fill Color 255,255,255,255|Stroke Color 0,0,0,255",
       "DynamicVariables"
     ],
     "description": "Creates a Rectangle Shape Meter."
@@ -29,17 +29,17 @@
     "body": [
       "[Ellipse_Shape]",
       "Meter=Shape",
-      "Shape=Rectangle CenterX,CenterY,RadiusX,RadiusY|StrokeWidth Width|FillColor Color|StrokeColor Color",
+      "Shape=Ellipse 50,50,50,50|StrokeWidth 1|Fill Color 255,255,255,255|Stroke Color 0,0,0,255",
       "DynamicVariables"
     ],
-    "description": "Creates a Ellipse Shape Meter."
+    "description": "Creates an Ellipse Shape Meter."
   },
   "Line Meter": {
     "prefix": "Line",
     "body": [
       "[Line_Shape]",
       "Meter=Shape",
-      "Shape=Rectangle StartX,StartY,EndX,EndY|StrokeWidth Width|FillColor Color|StrokeColor Color",
+      "Shape=Line 0,0,100,100|StrokeWidth 1|Fill Color 255,255,255,255|Stroke Color 0,0,0,255",
       "DynamicVariables"
     ],
     "description": "Creates a Line Shape Meter."
@@ -49,17 +49,17 @@
     "body": [
       "[Arc_Shape]",
       "Meter=Shape",
-      "Shape=Rectangle StartX,StartY,EndX,EndY,RadiusX,RadiusY,RotationAngle,SweepDirection,ArcSize,ShapeEnding|StrokeWidth Width|FillColor Color|StrokeColor Color",
+      "Shape=Arc 0,0,100,0,50,50,0,1,0|StrokeWidth 1|Fill Color 255,255,255,255|Stroke Color 0,0,0,255",
       "DynamicVariables"
     ],
-    "description": "Creates a Arc Shape Meter."
+    "description": "Creates an Arc Shape Meter."
   },
   "Curve Meter": {
     "prefix": "Curve",
     "body": [
       "[Curve_Shape]",
       "Meter=Shape",
-      "Shape=Rectangle StartX,StartY,EndX,EndY,RadiusX,RadiusY,ControlX1,ControlY1,ControlX2,ControlY2,ShapeEnding|StrokeWidth Width|FillColor Color|StrokeColor Color",
+      "Shape=Curve 0,0,100,0,50,50|StrokeWidth 1|Fill Color 255,255,255,255|Stroke Color 0,0,0,255",
       "DynamicVariables"
     ],
     "description": "Creates a Curve Shape Meter."
@@ -76,6 +76,6 @@
       "Y=",
       "DynamicVariables"
     ],
-    "description": "Creates a Shape Meter."
+    "description": "Creates an Image Meter."
   }
 }

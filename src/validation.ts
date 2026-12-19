@@ -5,471 +5,354 @@
  * Copyright (C) 2026 F4Jonatas (GPL-2.0-only, modifications)
  */
 
+/**
+ * Diagnostics for skin files. Valid keys come from `optionData.ts`.
+ *
+ * @file validation.ts
+ * @module validation
+ */
+
 import * as fs from "fs";
+import * as path from "path";
 import * as vscode from "vscode";
-import { buildVariableIndex, resolveIncludePath } from "./variables";
+import { OPTIONS, validKeysFor } from "./optionData";
+import { buildVariableIndex, resolveIncludePath, type VariableIndex } from "./variables";
 
-function validateDocument(document: vscode.TextDocument): vscode.Diagnostic[] {
-	const diagnostics: vscode.Diagnostic[] = [];
-	const text = document.getText();
-	const lines = text.split(/\r?\n/);
+/** Meter types whose keys are validated. */
+const VALIDATED_METERS = ["String", "Image"];
 
-	const sectionHeaders = new Set<string>();
-	let currentSection: string | null = null;
-	const keysInCurrentSection = new Set<string>();
+/** Keys that may carry a number (`MeasureName2`) and must have a value. */
+const NUMBERED_KEY = /^(MeasureName|LineColor|Scale|InlineSetting|InlinePattern)\d*$/i;
 
-	let hasRainmeterSection = false;
-	let hasVariablesSection = false;
+/** Longest section name Rainmeter accepts. */
+const MAX_SECTION_NAME = 255;
 
-	const includedFiles = new Set<string>();
-	let variableIndex: ReturnType<typeof buildVariableIndex> | undefined;
-	// =======================================================Validate for Meter Keys======================================================================//
-	const validateMeterKeys = (
-		lines: string[],
-		diagnostics: vscode.Diagnostic[],
-		validKeys: string[],
-		meterType: string,
-		sharedKeys: string[] = [],
-	) => {
-		let inTargetMeter = false;
-		let currentSection: string | null = null;
+/** A `Key=Value` line. */
+interface KeyLine {
+	key: string;
+	value: string;
+	line: number;
+}
 
-		const allValidKeys = [...validKeys, ...sharedKeys];
+/** A section with its lines. */
+interface Section {
+	name: string;
+	keys: KeyLine[];
+	/** Type from the first `Meter=` line, when the section is a meter. */
+	meterType?: string;
+}
 
-		lines.forEach((line, index) => {
-			const trimmedLine = line.trim();
+/**
+ * Creates a diagnostic on part of a line.
+ *
+ * @param line Zero-based line.
+ * @param start First column.
+ * @param end Column after the last one.
+ * @param message Text of the diagnostic.
+ * @param severity Severity of the diagnostic.
+ * @returns The diagnostic.
+ */
+function diagnose(
+	line: number,
+	start: number,
+	end: number,
+	message: string,
+	severity: vscode.DiagnosticSeverity,
+): vscode.Diagnostic {
+	return new vscode.Diagnostic(new vscode.Range(line, start, line, end), message, severity);
+}
 
-			if (
-				!trimmedLine
-				|| trimmedLine.startsWith(";")
-				|| trimmedLine.toLowerCase().startsWith("@include")
-			) {
-				return;
-			}
+/**
+ * Lists the options accepted by a meter type, for the error message.
+ *
+ * @param scope Meter type or `shared`.
+ * @returns Key names.
+ */
+function keysOfScope(scope: string): string[] {
+	return OPTIONS.filter((option) => option.scope.some((entry) => entry === scope)).map((
+		option,
+	) => option.key);
+}
 
-			if (trimmedLine.startsWith("[") && trimmedLine.endsWith("]")) {
-				currentSection = trimmedLine.slice(1, -1);
-				inTargetMeter = false;
-				return;
-			}
+/**
+ * Checks an `@include` line.
+ *
+ * @param document Document being validated.
+ * @param line Zero-based line.
+ * @param text Text of the line.
+ * @param included Files already included by this document.
+ * @param getIndex Gives the variable index, built on first use.
+ * @returns Diagnostics for the line.
+ */
+function validateInclude(
+	document: vscode.TextDocument,
+	line: number,
+	text: string,
+	included: Set<string>,
+	getIndex: () => VariableIndex,
+): vscode.Diagnostic[] {
+	const eq = text.indexOf("=");
+	const rawPath = eq < 0 ? "" : text.slice(eq + 1).trim().replace(/"/g, "");
+	if (rawPath === "") {
+		return [];
+	}
 
-			if (
-				currentSection
-				&& trimmedLine.toLowerCase() === `meter=${meterType.toLowerCase()}`
-			) {
-				inTargetMeter = true;
-				return;
-			}
+	const index = getIndex();
+	const target = resolveIncludePath(
+		rawPath,
+		document.uri.fsPath,
+		index.context,
+		(name) => index.effective.get(name.toLowerCase())?.value,
+	);
+	const start = eq + 1;
 
-			if (inTargetMeter) {
-				const keyValue = trimmedLine.split("=", 2).map((s) => s.trim());
-				if (keyValue.length !== 2) return;
-
-				const [key, value] = keyValue;
-
-				if (key.toLowerCase().startsWith("@include")) return;
-
-				if (/^MeasureName\d*$/.test(key)) {
-					handleKeyPattern(key, value, diagnostics, index, "MeasureName");
-					return;
-				}
-				if (/^LineColor\d*$/.test(key)) {
-					handleKeyPattern(key, value, diagnostics, index, "LineColor");
-					return;
-				}
-				if (/^Scale\d*$/.test(key)) {
-					handleKeyPattern(key, value, diagnostics, index, "Scale");
-					return;
-				}
-
-				if (/^InlineSetting\d*$/.test(key)) {
-					handleKeyPattern(key, value, diagnostics, index, "InlineSetting");
-					return;
-				}
-
-				if (/^InlinePattern\d*$/.test(key)) {
-					handleKeyPattern(key, value, diagnostics, index, "InlinePattern");
-					return;
-				}
-
-				if (
-					key
-					&& !allValidKeys.map((k) => k.toLowerCase()).includes(key.toLowerCase())
-				) {
-					const range = new vscode.Range(
-						new vscode.Position(index, 0),
-						new vscode.Position(index, key.length),
-					);
-
-					diagnostics.push(
-						new vscode.Diagnostic(
-							range,
-							vscode.l10n.t(
-								"Invalid key '{0}' in [{1}]. Valid keys for {2} are: {3} (shared keys: {4}).",
-								key,
-								String(currentSection),
-								meterType,
-								validKeys.join(", "),
-								sharedKeys.join(", "),
-							),
-							vscode.DiagnosticSeverity.Error,
-						),
-					);
-				}
-			}
-		});
-	};
-
-	const handleKeyPattern = (
-		key: string,
-		value: string,
-		diagnostics: vscode.Diagnostic[],
-		lineIndex: number,
-		keyPrefix: string,
-	) => {
-		if (!value) {
-			diagnostics.push(
-				new vscode.Diagnostic(
-					new vscode.Range(
-						new vscode.Position(lineIndex, 0),
-						new vscode.Position(lineIndex, key.length),
-					),
-					vscode.l10n.t(
-						"Key '{0}' (part of the '{1}' pattern) must have a value.",
-						key,
-						keyPrefix,
-					),
-					vscode.DiagnosticSeverity.Warning,
+	if (target.unresolved.length > 0) {
+		return [
+			diagnose(
+				line,
+				start,
+				text.length,
+				vscode.l10n.t(
+					"Path contains unsupported macros: {0}. Macros remain unresolved.",
+					rawPath,
 				),
-			);
+				vscode.DiagnosticSeverity.Hint,
+			),
+		];
+	}
+	if (!fs.existsSync(target.path)) {
+		return [
+			diagnose(
+				line,
+				start,
+				text.length,
+				vscode.l10n.t(
+					"Included file not found: {0} (Resolved: {1}). Ensure the macro resolves to a valid file path.",
+					rawPath,
+					target.path,
+				),
+				vscode.DiagnosticSeverity.Error,
+			),
+		];
+	}
+
+	const resolved = path.normalize(target.path).toLowerCase();
+	const self = path.normalize(document.uri.fsPath).toLowerCase();
+	if (resolved === self || included.has(resolved)) {
+		return [
+			diagnose(
+				line,
+				0,
+				text.length,
+				vscode.l10n.t(
+					"Circular include detected for file: {0} (Resolved: {1}).",
+					rawPath,
+					target.path,
+				),
+				vscode.DiagnosticSeverity.Error,
+			),
+		];
+	}
+	included.add(resolved);
+	return [];
+}
+
+/**
+ * Validates a skin document.
+ *
+ * @param document Document to validate.
+ * @returns The diagnostics found.
+ */
+export function validateDocument(document: vscode.TextDocument): vscode.Diagnostic[] {
+	const diagnostics: vscode.Diagnostic[] = [];
+	const lines = document.getText().split(/\r?\n/);
+	const isSkinFile = /\.ini$/i.test(document.uri.fsPath);
+
+	const sections: Section[] = [];
+	const sectionNames = new Set<string>();
+	const included = new Set<string>();
+	let index: VariableIndex | undefined;
+	const getIndex = (): VariableIndex => (index ??= buildVariableIndex(document));
+
+	let current: Section | undefined;
+	let keysSeen = new Set<string>();
+
+	lines.forEach((line, number) => {
+		const trimmed = line.trim();
+		if (trimmed === "" || trimmed.startsWith(";")) {
+			return;
 		}
-	};
 
-	const sharedKeys = [
-		"ToolTipText",
-		"ToolTipTitle",
-		"ToolTipIcon",
-		"ToolTipType",
-		"ToolTipWidth",
-		"ToolTipHidden",
-		"LeftMouseUpAction",
-		"LeftMouseDownAction",
-		"RightMouseUpAction",
-		"RightMouseDownAction",
-		"MouseOverAction",
-		"MouseLeaveAction",
-		"LeftMouseDoubleClickAction",
-		"RightMouseDoubleClickAction",
-		"MiddleMouseDoubleClickAction",
-		"X1MouseUpAction",
-		"X1MouseDownAction",
-		"X2MouseUpAction",
-		"X2MouseDownAction",
-		"X1MouseDoubleClickAction",
-		"X2MouseDoubleClickAction",
-		"MouseScrollDownAction",
-		"MouseScrollUpAction",
-		"MouseScrollDownAction",
-		"MouseScrollLeftAction",
-		"MouseScrollRightAction",
-		"OnUpdateAction",
-		"Container",
-		"W",
-		"H",
-		"X",
-		"Y",
-		"DynamicVariables",
-		"Hidden",
-		"MouseActionCursor",
-		"MouseActionCursorName",
-		"MeterStyle",
-		"Group",
-		"DragGroup",
-		"Padding",
-		"UpdateDivider",
-		"TransformationMatrix",
-		"AntiAlias",
-		"GradientAngle",
-		"SolidColor",
-		"SolidColor1",
-		"SolidColor2",
-		"BevelColor",
-		"BevelColor1",
-		"BevelColor2",
-		"BevelType",
-		"MeasureName",
-		"RegExpSubstitute",
-		"Substitute",
-		"Antialias",
-	];
-
-	const validStringMeterKeys = [
-		"Text",
-		"FontSize",
-		"FontColor",
-		"FontFace",
-		"StringStyle",
-		"StringAlign",
-		"ClipString",
-		"FontFace",
-		"FontColor",
-		"FontWeight",
-		"AutoScale",
-		"InlineSetting",
-		"InlinePattern",
-		"StringEffect",
-		"ClipStringW",
-		"ClipStringH",
-		"TrailingSpaces",
-		"Angle",
-		"Percentual",
-		"NumOfDecimals",
-		"StringCase",
-		"FontEffectColor",
-		"Scale",
-		"Substitute",
-		"Tile",
-		"Postfix",
-		"Prefix",
-	];
-
-	const validImageMeterKeys = [
-		"ImageName",
-		"ImagePath",
-		"ImageTint",
-		"ImageRotate",
-		"ImageFlip",
-		"ImageCrop",
-		"ImageDivide",
-		"Greyscale",
-		"ImageAlpha",
-		"UseExifOrientation",
-		"ColorMatrix1",
-		"ColorMatrix2",
-		"ColorMatrix3",
-		"ColorMatrix4",
-		"ColorMatrix5",
-		"MaskImageName",
-		"MaskImagePath",
-		"MaskImageFlip",
-		"MaskImageRotate",
-		"PreserveAspectRatio",
-		"ScaleMargins",
-		"Tile",
-	];
-
-	validateMeterKeys(
-		lines,
-		diagnostics,
-		validStringMeterKeys,
-		"String",
-		sharedKeys,
-	);
-	validateMeterKeys(
-		lines,
-		diagnostics,
-		validImageMeterKeys,
-		"Image",
-		sharedKeys,
-	);
-
-	// =======================================================Main validation logic======================================================================//
-	lines.forEach((line, index) => {
-		const trimmedLine = line.trim();
-
-		if (!trimmedLine || trimmedLine.startsWith(";")) return;
-
-		if (trimmedLine.startsWith("[")) {
-			if (!trimmedLine.endsWith("]")) {
+		if (trimmed.startsWith("[")) {
+			if (!trimmed.endsWith("]")) {
 				diagnostics.push(
-					new vscode.Diagnostic(
-						new vscode.Range(
-							new vscode.Position(index, 0),
-							new vscode.Position(index, line.length),
-						),
+					diagnose(
+						number,
+						0,
+						line.length,
 						vscode.l10n.t("Section header must end with ']'."),
 						vscode.DiagnosticSeverity.Warning,
 					),
 				);
-			} else {
-				const sectionName = trimmedLine.slice(1, -1);
-				if (sectionName.length > 255) {
-					diagnostics.push(
-						new vscode.Diagnostic(
-							new vscode.Range(
-								new vscode.Position(index, 1),
-								new vscode.Position(index, trimmedLine.length - 1),
-							),
-							vscode.l10n.t(
-								"Section name is too long. Maximum allowed length is 255 characters.",
-							),
-							vscode.DiagnosticSeverity.Error,
-						),
-					);
-				}
-				/*
-        if (!/^[a-zA-Z0-9_\-]+$/.test(sectionName)) {
-          diagnostics.push(
-            new vscode.Diagnostic(
-              new vscode.Range(
-                new vscode.Position(index, 1),
-                new vscode.Position(index, trimmedLine.length - 1)
-              ),
-              vscode.l10n.t("Section header contains invalid characters. Only alphanumeric, underscores, and hyphens are allowed."),
-              vscode.DiagnosticSeverity.Error
-            )
-          );
-        }*/
-				if (sectionHeaders.has(sectionName)) {
-					diagnostics.push(
-						new vscode.Diagnostic(
-							new vscode.Range(
-								new vscode.Position(index, 1),
-								new vscode.Position(index, trimmedLine.length - 1),
-							),
-							vscode.l10n.t("Duplicate section header: [{0}].", sectionName),
-							vscode.DiagnosticSeverity.Warning,
-						),
-					);
-				} else {
-					sectionHeaders.add(sectionName);
-				}
-
-				if (sectionName.toLowerCase() === "rainmeter") {
-					hasRainmeterSection = true;
-				}
-				if (sectionName.toLowerCase() === "variables") {
-					hasVariablesSection = true;
-				}
-
-				currentSection = sectionName;
-				keysInCurrentSection.clear();
-			}
-			return;
-		}
-
-		const [key, value] = trimmedLine.split("=", 2);
-
-		if (key?.trim().toLowerCase().startsWith("@include")) {
-			const rawPath = value?.trim().replace(/"/g, "") ?? "";
-			if (rawPath === "") {
 				return;
 			}
-
-			variableIndex ??= buildVariableIndex(document);
-			const variables = variableIndex;
-			const target = resolveIncludePath(
-				rawPath,
-				document.uri.fsPath,
-				variables.context,
-				(name) => variables.effective.get(name.toLowerCase())?.value,
-			);
-			const resolvedPath = target.path;
-			const hasUnsupported = target.unresolved.length > 0;
-
-			if (hasUnsupported) {
+			const name = trimmed.slice(1, -1);
+			if (name.length > MAX_SECTION_NAME) {
 				diagnostics.push(
-					new vscode.Diagnostic(
-						new vscode.Range(
-							new vscode.Position(index, key.length + 1),
-							new vscode.Position(index, line.length),
-						),
+					diagnose(
+						number,
+						1,
+						trimmed.length - 1,
 						vscode.l10n.t(
-							"Path contains unsupported macros: {0}. Macros remain unresolved.",
-							rawPath,
-						),
-						vscode.DiagnosticSeverity.Hint,
-					),
-				);
-				return;
-			}
-
-			if (!fs.existsSync(resolvedPath)) {
-				diagnostics.push(
-					new vscode.Diagnostic(
-						new vscode.Range(
-							new vscode.Position(index, key.length + 1),
-							new vscode.Position(index, line.length),
-						),
-						vscode.l10n.t(
-							"Included file not found: {0} (Resolved: {1}). Ensure the macro resolves to a valid file path.",
-							rawPath,
-							resolvedPath,
+							"Section name is too long. Maximum allowed length is 255 characters.",
 						),
 						vscode.DiagnosticSeverity.Error,
 					),
 				);
-			} else if (includedFiles.has(resolvedPath)) {
+			}
+			// Rainmeter ignores the case of section names.
+			if (sectionNames.has(name.toLowerCase())) {
 				diagnostics.push(
-					new vscode.Diagnostic(
-						new vscode.Range(
-							new vscode.Position(index, 0),
-							new vscode.Position(index, line.length),
-						),
-						vscode.l10n.t(
-							"Circular include detected for file: {0} (Resolved: {1}).",
-							rawPath,
-							resolvedPath,
-						),
-						vscode.DiagnosticSeverity.Error,
+					diagnose(
+						number,
+						1,
+						trimmed.length - 1,
+						vscode.l10n.t("Duplicate section header: [{0}].", name),
+						vscode.DiagnosticSeverity.Warning,
 					),
 				);
-			} else {
-				includedFiles.add(resolvedPath);
 			}
+			sectionNames.add(name.toLowerCase());
+			current = { name, keys: [] };
+			sections.push(current);
+			keysSeen = new Set<string>();
 			return;
 		}
-		if (!key || value === undefined) {
+
+		const eq = trimmed.indexOf("=");
+		const key = eq < 0 ? trimmed : trimmed.slice(0, eq).trim();
+
+		if (/^@include/i.test(key)) {
+			diagnostics.push(...validateInclude(document, number, line, included, getIndex));
+			return;
+		}
+
+		if (eq <= 0) {
 			diagnostics.push(
-				new vscode.Diagnostic(
-					new vscode.Range(
-						new vscode.Position(index, 0),
-						new vscode.Position(index, line.length),
-					),
+				diagnose(
+					number,
+					0,
+					line.length,
 					vscode.l10n.t("Key-value pair is malformed. Ensure the format is 'Key=Value'."),
 					vscode.DiagnosticSeverity.Error,
 				),
 			);
-		} else if (keysInCurrentSection.has(key)) {
+			return;
+		}
+
+		const value = trimmed.slice(eq + 1).trim();
+		if (keysSeen.has(key.toLowerCase())) {
 			diagnostics.push(
-				new vscode.Diagnostic(
-					new vscode.Range(
-						new vscode.Position(index, 0),
-						new vscode.Position(index, key.length),
-					),
+				diagnose(
+					number,
+					0,
+					key.length,
 					vscode.l10n.t(
 						"Duplicate key '{0}' found in section [{1}].",
 						key,
-						String(currentSection),
+						current?.name ?? "",
 					),
 					vscode.DiagnosticSeverity.Warning,
 				),
 			);
-		} else {
-			keysInCurrentSection.add(key);
+		}
+		keysSeen.add(key.toLowerCase());
+
+		if (current) {
+			current.keys.push({ key, value, line: number });
+			if (key.toLowerCase() === "meter" && current.meterType === undefined) {
+				current.meterType = value;
+			}
 		}
 	});
 
-	if (!hasRainmeterSection) {
-		diagnostics.push(
-			new vscode.Diagnostic(
-				new vscode.Range(new vscode.Position(0, 0), new vscode.Position(0, 0)),
-				vscode.l10n.t("Missing required section: [Rainmeter]."),
-				vscode.DiagnosticSeverity.Error,
-			),
+	for (const section of sections) {
+		if (!section.meterType) {
+			continue;
+		}
+		const type = VALIDATED_METERS.find(
+			(name) => name.toLowerCase() === section.meterType?.toLowerCase(),
 		);
+		const valid = type ? validKeysFor(type) : undefined;
+		if (!type || !valid) {
+			continue;
+		}
+
+		for (const { key, value, line } of section.keys) {
+			if (NUMBERED_KEY.test(key)) {
+				if (!value) {
+					diagnostics.push(
+						diagnose(
+							line,
+							0,
+							key.length,
+							vscode.l10n.t(
+								"Key '{0}' (part of the '{1}' pattern) must have a value.",
+								key,
+								key.replace(/\d+$/, ""),
+							),
+							vscode.DiagnosticSeverity.Warning,
+						),
+					);
+				}
+				continue;
+			}
+			if (key.toLowerCase() === "meter" || valid.has(key.toLowerCase())) {
+				continue;
+			}
+			diagnostics.push(
+				diagnose(
+					line,
+					0,
+					key.length,
+					vscode.l10n.t(
+						"Invalid key '{0}' in [{1}]. Valid keys for {2} are: {3} (shared keys: {4}).",
+						key,
+						section.name,
+						type,
+						keysOfScope(type).join(", "),
+						keysOfScope("shared").join(", "),
+					),
+					vscode.DiagnosticSeverity.Error,
+				),
+			);
+		}
 	}
-	if (!hasVariablesSection) {
-		diagnostics.push(
-			new vscode.Diagnostic(
-				new vscode.Range(new vscode.Position(0, 0), new vscode.Position(0, 0)),
-				vscode.l10n.t("Missing recommended section: [Variables]."),
-				vscode.DiagnosticSeverity.Warning,
-			),
-		);
+
+	if (isSkinFile) {
+		if (!sectionNames.has("rainmeter")) {
+			diagnostics.push(
+				diagnose(
+					0,
+					0,
+					0,
+					vscode.l10n.t("Missing required section: [Rainmeter]."),
+					vscode.DiagnosticSeverity.Error,
+				),
+			);
+		}
+		if (!sectionNames.has("variables")) {
+			diagnostics.push(
+				diagnose(
+					0,
+					0,
+					0,
+					vscode.l10n.t("Missing recommended section: [Variables]."),
+					vscode.DiagnosticSeverity.Warning,
+				),
+			);
+		}
 	}
 
 	return diagnostics;
 }
-
-export { validateDocument };

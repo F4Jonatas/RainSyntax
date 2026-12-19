@@ -768,3 +768,136 @@ export function provideVariableDefinition(
 	}
 	return undefined;
 }
+
+/** Built-in variables offered by the completion, besides the user variables. */
+const BUILTIN_COMPLETIONS = [
+	"@",
+	"CURRENTPATH",
+	"CURRENTFILE",
+	"ROOTCONFIGPATH",
+	"ROOTCONFIG",
+	"CURRENTCONFIG",
+	"SKINSPATH",
+	"SETTINGSPATH",
+	"PROGRAMPATH",
+	"PROGRAMDRIVE",
+	"PLUGINSPATH",
+	"ADDONSPATH",
+	"CONFIGEDITOR",
+	"CRLF",
+	"CURRENTSECTION",
+	"CURRENTCONFIGX",
+	"CURRENTCONFIGY",
+	"CURRENTCONFIGWIDTH",
+	"CURRENTCONFIGHEIGHT",
+	"WORKAREAX",
+	"WORKAREAY",
+	"WORKAREAWIDTH",
+	"WORKAREAHEIGHT",
+	"SCREENAREAX",
+	"SCREENAREAY",
+	"SCREENAREAWIDTH",
+	"SCREENAREAHEIGHT",
+];
+
+/**
+ * Offers the variables that can be inserted at the cursor after a `#`.
+ *
+ * @param document Document being edited.
+ * @param position Cursor position.
+ * @param describeBuiltin Gives the documentation text of a built-in variable.
+ * @returns Completion items, or `undefined` when the cursor is not inside a `#...` reference.
+ */
+export function provideVariableCompletions(
+	document: vscode.TextDocument,
+	position: vscode.Position,
+	describeBuiltin: (name: string) => string | undefined,
+): vscode.CompletionItem[] | undefined {
+	const lineText = document.lineAt(position.line).text;
+	const prefix = lineText.slice(0, position.character);
+	const eq = prefix.indexOf("=");
+	if (eq < 0) {
+		return undefined;
+	}
+	// Complete references are removed so that a closing `#` is not taken for an opening one.
+	const open = prefix
+		.slice(eq + 1)
+		.replace(/#(\*?)([^#\s\[\]=;*]+)(\*?)#/g, (whole) => " ".repeat(whole.length));
+	const match = open.match(/#(\*?)([^#\s\[\]=;*]*)$/);
+	if (!match) {
+		return undefined;
+	}
+	const partial = match[2];
+	const start = position.character - partial.length;
+	const range = new vscode.Range(position.line, start, position.line, position.character);
+	const closes = lineText.charAt(position.character) === "#";
+	const index = buildVariableIndex(document);
+
+	const items: vscode.CompletionItem[] = [];
+	const seen = new Set<string>();
+	const add = (item: vscode.CompletionItem, key: string): void => {
+		item.range = range;
+		item.insertText = closes ? key : `${key}#`;
+		item.filterText = key;
+		seen.add(key.toLowerCase());
+		items.push(item);
+	};
+
+	const section = sectionAt(document, position.line);
+	for (const def of index.effective.values()) {
+		const item = new vscode.CompletionItem(def.name, vscode.CompletionItemKind.Variable);
+		item.detail = `${path.basename(def.file)}:${def.line + 1}`;
+		item.documentation = new vscode.MarkdownString().appendCodeblock(
+			expandValue(def.value, index) || " ",
+			"rainmeter",
+		);
+		item.sortText = `0${def.name}`;
+		add(item, def.name);
+	}
+	for (const [lower, defs] of index.elsewhere) {
+		if (!seen.has(lower)) {
+			const def = defs[0];
+			const item = new vscode.CompletionItem(def.name, vscode.CompletionItemKind.Variable);
+			item.detail = vscode.l10n.t("Other skin file: {0}", path.basename(def.file));
+			item.documentation = new vscode.MarkdownString().appendCodeblock(
+				def.value || " ",
+				"rainmeter",
+			);
+			item.sortText = `1${def.name}`;
+			add(item, def.name);
+		}
+	}
+	for (const name of BUILTIN_COMPLETIONS) {
+		if (seen.has(name.toLowerCase())) {
+			continue;
+		}
+		const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Constant);
+		const builtin = resolveBuiltin(name, index.context, section);
+		item.detail = builtin?.value ?? vscode.l10n.t("Resolved by Rainmeter at runtime");
+		const description = describeBuiltin(name);
+		if (description) {
+			item.documentation = new vscode.MarkdownString(description);
+		}
+		item.sortText = `2${name}`;
+		add(item, name);
+	}
+	return items;
+}
+
+/** A built-in variable with its real value. */
+export interface BuiltinEntry {
+	name: string;
+	value?: string;
+	note?: string;
+}
+
+/**
+ * Lists the built-in variables with the value they have for a document.
+ *
+ * @param context Context of the document.
+ * @param section Section where the cursor is, for `CURRENTSECTION`.
+ * @returns One entry per built-in variable.
+ */
+export function listBuiltinVariables(context: SkinContext, section?: string): BuiltinEntry[] {
+	return BUILTIN_COMPLETIONS.map((name) => ({ name, ...resolveBuiltin(name, context, section) }));
+}

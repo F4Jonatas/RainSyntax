@@ -5,6 +5,11 @@
  - Added `rainSyntax.logPath` setting; logs now use a native Output Channel with Rainmeter.exe crash reports.
  - Variables: hover shows the value (and the resolved value) of variables defined in the file, in `@include` files and in other skin files; F12 / Ctrl+click jumps to the definition.
  - Built-in variables show their real value on hover.
+ - Typing `#` completes variable names; new "Rainmeter Variables" view in the Run and Debug sidebar.
+ - Option data (descriptions, valid keys, values) in a single module shared by hover, completion and validation.
+ - Completion fixes: correct values for `StringAlign`, `ImageCrop`, `Plugin`, `Measure` and others; `FontWeight` and `MouseActionCursor` now complete.
+ - Validation fixes: case-insensitive duplicates, keys before `Meter=`, `.inc` files, validation on open, `MiddleMouse*` actions.
+ - Formatter keeps comments and blank lines; hover ignores `[!Bang]` and values; shape snippets and the comment grammar fixed.
  - Relicensed under GPL-2.0-only (upstream MIT notice preserved).
  - Color picker only detects real color options; removed the bundled theme; added SDoc tag tooltips.
 

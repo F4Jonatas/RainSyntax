@@ -6,53 +6,54 @@
  */
 
 /**
- * Formats Rainmeter INI files by aligning keys, fixing indentation, and organizing sections.
- * Ensures sections are preserved and no extra newlines are added.
- * @param text - The content of the Rainmeter INI file.
- * @returns - The formatted content.
+ * Formats Rainmeter INI files: trims keys and values, keeps comments untouched
+ * and separates sections with one blank line. A comment placed right above a
+ * section stays attached to it.
+ *
+ * @param text Content of the Rainmeter INI file.
+ * @returns The formatted content.
  */
 function formatRainmeterFile(text: string): string {
-	const lines = text.split("\n");
-	const formattedLines: string[] = [];
-	let currentSection: string | null = null;
+	const out: string[] = [];
+	let blankPending = false;
 
-	for (let line of lines) {
-		line = line.trim(); // Remove leading and trailing whitespaces
+	for (const raw of text.split(/\r?\n/)) {
+		const line = raw.trim();
 
-		// Ignore completely empty lines
 		if (line === "") {
+			blankPending = out.length > 0;
 			continue;
 		}
 
-		// Check if the line is a section (e.g., [SectionName])
-		const sectionMatch = line.match(/^\[.*\]$/);
-		if (sectionMatch) {
-			currentSection = line;
-			if (
-				formattedLines.length > 0
-				&& !formattedLines[formattedLines.length - 1].endsWith("\n")
-			) {
-				formattedLines.push(""); // Add a blank line between sections
+		if (/^\[.*\]$/.test(line)) {
+			// Move back over the comment block that belongs to this section.
+			let start = out.length;
+			while (start > 0 && out[start - 1].startsWith(";")) {
+				start--;
 			}
-			formattedLines.push(currentSection); // Add section name
+			if (start > 0 && out[start - 1] !== "") {
+				out.splice(start, 0, "");
+			}
+			out.push(line);
+			blankPending = false;
 			continue;
 		}
 
-		// Process key-value pairs (e.g., Key=Value)
-		const keyValueMatch = line.match(/^([^=]+)=(.*)$/);
-		if (keyValueMatch) {
-			const key = keyValueMatch[1].trim();
-			const value = keyValueMatch[2].trim();
-			formattedLines.push(`${key}=${value}`); // Add key-value pair without extra spaces
+		if (blankPending && out[out.length - 1] !== "") {
+			out.push("");
+		}
+		blankPending = false;
+
+		if (line.startsWith(";")) {
+			out.push(line);
 			continue;
 		}
 
-		// Push comments or invalid lines as-is
-		formattedLines.push(line);
+		const pair = line.match(/^([^=]+)=(.*)$/);
+		out.push(pair ? `${pair[1].trim()}=${pair[2].trim()}` : line);
 	}
 
-	// Join the formatted lines and return the result
-	return formattedLines.join("\n").trim() + "\n";
+	return out.join("\n") + "\n";
 }
 
 export { formatRainmeterFile };
