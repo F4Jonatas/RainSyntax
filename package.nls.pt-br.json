@@ -35,5 +35,7 @@
 	"walkthrough.settings.description": "Todas as opções da extensão em um painel. [Abrir configurações](command:rainSyntax.openSettings).",
 	"walkthrough.title": "Primeiros passos com o RainSyntax",
 	"walkthrough.description": "O que a extensão faz pelas suas skins do Rainmeter e o que significam as linhas do log.",
-	"command.openWalkthrough.title": "Abrir os primeiros passos do RainSyntax"
+	"command.openWalkthrough.title": "Abrir os primeiros passos do RainSyntax",
+	"command.addTasks.title": "Adicionar tarefas do Rainmeter ao workspace",
+	"command.currentConfig.title": "Obter a config do Rainmeter do arquivo ativo"
 }

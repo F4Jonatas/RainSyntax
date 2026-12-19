@@ -35,5 +35,7 @@
 	"walkthrough.settings.description": "Every option of the extension in one panel. [Open Settings](command:rainSyntax.openSettings).",
 	"walkthrough.title": "Get started with RainSyntax",
 	"walkthrough.description": "What the extension can do for your Rainmeter skins, and what the log lines mean.",
-	"command.openWalkthrough.title": "Open RainSyntax Walkthrough"
+	"command.openWalkthrough.title": "Open RainSyntax Walkthrough",
+	"command.addTasks.title": "Add Rainmeter Tasks to the Workspace",
+	"command.currentConfig.title": "Get the Rainmeter config of the active file"
 }

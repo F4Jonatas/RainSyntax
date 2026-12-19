@@ -68,8 +68,29 @@
 			{
 				"command": "rainSyntax.openWalkthrough",
 				"title": "%command.openWalkthrough.title%"
+			},
+			{
+				"command": "rainSyntax.addTasks",
+				"title": "%command.addTasks.title%",
+				"category": "RainSyntax"
+			},
+			{
+				"command": "rainSyntax.currentConfig",
+				"title": "%command.currentConfig.title%"
 			}
 		],
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "rainSyntax.addTasks",
+					"when": "workspaceFolderCount > 0"
+				},
+				{
+					"command": "rainSyntax.currentConfig",
+					"when": "false"
+				}
+			]
+		},
 		"viewsContainers": {
 			"activitybar": [
 				{
@@ -94,6 +115,11 @@
 					"icon": "images/activitybar.svg"
 				}
 			]
+		},
+		"configurationDefaults": {
+			"[rainmeter]": {
+				"outline.collapseItems": "alwaysCollapse"
+			}
 		},
 		"configuration": {
 			"type": "object",
@@ -142,6 +168,12 @@
 					".nek"
 				],
 				"configuration": "./language-configuration.json"
+			},
+			{
+				"id": "rainmeter-log",
+				"aliases": [
+					"Rainmeter Log"
+				]
 			}
 		],
 		"grammars": [
@@ -149,6 +181,11 @@
 				"language": "rainmeter",
 				"scopeName": "source.rainmeter",
 				"path": "./syntaxes/rainmeter.tmLanguage.json"
+			},
+			{
+				"language": "rainmeter-log",
+				"scopeName": "source.rainmeter-log",
+				"path": "./syntaxes/rainmeter-log.tmLanguage.json"
 			}
 		],
 		"snippets": [

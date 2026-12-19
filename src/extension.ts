@@ -29,6 +29,7 @@ import { createFoldingProvider } from "./sectionFoldingProvider";
 import { registerRainmeterCommands } from "./settings";
 import { registerSettingsPanel } from "./settingsPanel";
 import { registerSidebar } from "./sidebar";
+import { registerTasks } from "./tasks";
 import { validateDocument } from "./validation";
 import { provideVariableCompletions, provideVariableDefinition } from "./variables";
 import { registerVariablesView } from "./variablesView";
@@ -129,6 +130,7 @@ export function activate(context: vscode.ExtensionContext): void {
 	registerRainmeterCommands(context);
 	registerSettingsPanel(context);
 	registerSidebar(context);
+	registerTasks(context);
 	registerVariablesView(context);
 }
 

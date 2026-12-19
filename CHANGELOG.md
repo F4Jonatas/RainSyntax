@@ -11,6 +11,10 @@
  - Validation fixes: case-insensitive duplicates, keys before `Meter=`, `.inc` files, validation on open, `MiddleMouse*` actions.
  - Formatter keeps comments and blank lines; hover ignores `[!Bang]` and values; shape snippets and the comment grammar fixed.
  - Rainmeter Logs keeps the type and the time written by Rainmeter; crashes appear as `FATAL`.
+ - Rainmeter Logs is colored again by its own language (`rainmeter-log`): types, times, URLs and quoted text.
+ - Variable values in hovers, completions and the variables view are plain inline code; existing files and folders become links.
+ - Workspace tasks: new command and Settings > Workspace page add Rainmeter tasks (refresh skin, refresh all, start, stop, restart, open Log window) to `.vscode/tasks.json`.
+ - Outline starts collapsed for Rainmeter files (`outline.collapseItems` language default).
  - Outline lists the options of every section; added the "Get started" walkthrough; removed the status bar buttons.
  - `npm run package` writes the VSIX to `dist/` and removes `build/`.
  - Relicensed under GPL-2.0-only (upstream MIT notice preserved).

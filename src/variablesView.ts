@@ -24,6 +24,7 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import {
+	appendValue,
 	buildVariableIndex,
 	expandValue,
 	listBuiltinVariables,
@@ -135,11 +136,15 @@ class VariablesProvider implements vscode.TreeDataProvider<Node> {
 		item.description = overridden
 			? `${def.value} (${vscode.l10n.t("overridden")})`
 			: def.value;
-		item.tooltip = new vscode.MarkdownString()
-			.appendMarkdown(`**#${def.name}#** — ${path.basename(def.file)}:${def.line + 1}\n\n`)
-			.appendCodeblock(def.value || " ", "rainmeter")
-			.appendMarkdown(resolved !== def.value ? vscode.l10n.t("Resolved:") + "\n" : "")
-			.appendCodeblock(resolved !== def.value ? resolved : "", "rainmeter");
+		const tooltip = new vscode.MarkdownString().appendMarkdown(
+			`**#${def.name}#** — ${path.basename(def.file)}:${def.line + 1}\n\n`,
+		);
+		appendValue(tooltip, def.value);
+		if (resolved !== def.value) {
+			tooltip.appendMarkdown(vscode.l10n.t("Resolved:") + "\n\n");
+			appendValue(tooltip, resolved);
+		}
+		item.tooltip = tooltip;
 		item.iconPath = new vscode.ThemeIcon(overridden ? "circle-outline" : "symbol-variable");
 		item.command = {
 			command: "vscode.open",

@@ -19,6 +19,7 @@ Language support for [Rainmeter](https://www.rainmeter.net/) skins (`.ini`, `.in
 - **Formatter** that trims keys and values and keeps comments and sections in place.
 - **Auto refresh** of the skin when a file is saved (all skins or only the saved one).
 - **Rainmeter Logs** Output channel that follows `Rainmeter.log` with the type and time written by Rainmeter (ERRO, WARN, NOTE, DBUG) and reports `Rainmeter.exe` crashes as FATAL. Use the Output filter to pick types, e.g. `ERRO,WARN` or `!DBUG`.
+- **Workspace tasks**: "RainSyntax: Add Rainmeter Tasks to the Workspace" (or Settings > Workspace) writes tasks to `.vscode/tasks.json` to refresh the skin, refresh all skins, start, stop and restart Rainmeter, and open its Log window. Needs an open folder; existing tasks and comments are kept.
 - **SDoc** tooltips for the Skin Documentation comment tags.
 - **Settings panel** in the RainSyntax Activity Bar menu.
 - English and Brazilian Portuguese (`pt-br`) interface.

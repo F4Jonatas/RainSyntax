@@ -1,0 +1,39 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "Rainmeter Log",
+	"scopeName": "source.rainmeter-log",
+	"patterns": [
+		{
+			"name": "token.error-token.rainmeter-log",
+			"match": "\\b(ERRO|FATAL)\\b(?=\\s*\\()"
+		},
+		{
+			"name": "token.warn-token.rainmeter-log",
+			"match": "\\bWARN\\b(?=\\s*\\()"
+		},
+		{
+			"name": "token.info-token.rainmeter-log",
+			"match": "\\bNOTE\\b(?=\\s*\\()"
+		},
+		{
+			"name": "token.debug-token.rainmeter-log",
+			"match": "\\bDBUG\\b(?=\\s*\\()"
+		},
+		{
+			"name": "constant.numeric.rainmeter-log",
+			"match": "\\(\\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\)"
+		},
+		{
+			"name": "markup.underline.link.rainmeter-log",
+			"match": "https?://[^\\s\"'<>]+"
+		},
+		{
+			"name": "string.quoted.double.rainmeter-log",
+			"match": "\"[^\"\\n]*\""
+		},
+		{
+			"name": "entity.name.tag.rainmeter-log",
+			"match": "\\[[^\\]\\n]+\\]"
+		}
+	]
+}

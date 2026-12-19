@@ -1,6 +1,6 @@
 # Memória do agente
 
-Ponto de entrada. Atualizar ao fim de cada tarefa. Última atualização: 2026-12-18.
+Ponto de entrada. Atualizar ao fim de cada tarefa. Última atualização: 2026-12-19.
 
 ## Regras do dono (F4Jonatas)
 
@@ -29,7 +29,7 @@ Obrigatórias. Seguir à risca em todas as respostas.
 
 ## Commits
 
-- Prefixo `[AGENT vX.Y.Z]`; só o último número muda. Último: v0.1.5. Pacote em 0.2.0 (commit do dono); próximos: confirmar com o dono (proposta v0.2.1).
+- Prefixo `[AGENT vX.Y.Z]`; só o último número muda. Último publicado: v0.2.6; próximo: v0.2.7.
 - Autor e committer: F4Jonatas (12034399+F4Jonatas@users.noreply.github.com). Nunca Claude como autor.
 - Sem coautor e sem trailers (Co-Authored-By, Claude-Session).
 - Só commitar e dar push com permissão do dono.
@@ -81,3 +81,6 @@ Obrigatórias. Seguir à risca em todas as respostas.
 - Walkthrough "Primeiros passos" (`walkthrough/*.md`, comando `rainSyntax.openWalkthrough`); o conteúdo em markdown está só em inglês.
 - Botões da barra de status removidos.
 - Preferência do dono: não repetir pergunta que ficou sem resposta.
+- Tasks do workspace (`src/tasks.ts`): comando `rainSyntax.addTasks` insere tarefas em `.vscode/tasks.json` como texto (preserva comentários); tarefas `process` usam `${config:rainSyntax.rainmeterPath}` e `${command:rainSyntax.currentConfig}`; reiniciar/iniciar via PowerShell. Workspace detectado por `workspaceFolders`. Bang do log: `!About Log` (compatível com 4.x e 5.x). Não testado no Windows.
+- Hover/tooltip de variáveis: valor em código inline; caminho existente vira link (arquivo) ou `revealFileInOS` (pasta). Outline recolhido via `configurationDefaults` por linguagem (não confirmado; senão `outline.collapseItems`).
+- Log com linguagem própria `rainmeter-log` (gramática em `syntaxes/rainmeter-log.tmLanguage.json`).

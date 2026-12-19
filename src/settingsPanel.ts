@@ -37,6 +37,7 @@ import {
 	SettingKey,
 	updateSetting,
 } from "./config";
+import { ADD_TASKS_COMMAND } from "./tasks";
 
 /** Identifier of the webview panel. */
 const PANEL_TYPE = "rainSyntax.settings";
@@ -47,7 +48,8 @@ type PageMessage =
 	| { type: "set"; key: SettingKey; value: unknown }
 	| { type: "browse"; key: "rainmeterPath" | "logPath" }
 	| { type: "reset"; key: "rainmeterPath" | "logPath" }
-	| { type: "openVsCodeSettings" };
+	| { type: "openVsCodeSettings" }
+	| { type: "addTasks" };
 
 /** Settings page, shown in a single editor tab. */
 class SettingsPanel {
@@ -87,6 +89,7 @@ class SettingsPanel {
 			panel.webview.onDidReceiveMessage((message: PageMessage) => {
 				void this.handle(message);
 			}),
+			vscode.workspace.onDidChangeWorkspaceFolders(() => this.postState()),
 			vscode.workspace.onDidChangeConfiguration((event) => {
 				if (affectsSetting(event)) {
 					this.postState();
@@ -107,6 +110,7 @@ class SettingsPanel {
 		void this.panel.webview.postMessage({
 			type: "state",
 			settings: readSettings(),
+			workspace: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.name),
 			defaults: {
 				rainmeterPath: DEFAULT_RAINMETER_PATH,
 				logPath: getDefaultLogPath(),
@@ -134,6 +138,9 @@ class SettingsPanel {
 				await vscode.workspace
 					.getConfiguration(CONFIG_SECTION)
 					.update(message.key, undefined, vscode.ConfigurationTarget.Global);
+				break;
+			case "addTasks":
+				await vscode.commands.executeCommand(ADD_TASKS_COMMAND);
 				break;
 			case "openVsCodeSettings":
 				await vscode.commands.executeCommand(
@@ -295,6 +302,7 @@ class SettingsPanel {
 		cursor: pointer;
 	}
 	.btn:hover { background: var(--vscode-button-secondaryHoverBackground); }
+	.btn:disabled { opacity: 0.5; cursor: default; }
 </style>
 </head>
 <body>
@@ -306,6 +314,7 @@ class SettingsPanel {
 		}</button>
 		<button type="button" data-page="rainmeter">${t(vscode.l10n.t("Rainmeter"))}</button>
 		<button type="button" data-page="logs">${t(vscode.l10n.t("Logs"))}</button>
+		<button type="button" data-page="workspace">${t(vscode.l10n.t("Workspace"))}</button>
 		<div class="nav-title">${t(vscode.l10n.t("Help"))}</div>
 		<button type="button" id="openVsCodeSettings">${
 			t(vscode.l10n.t("VS Code Settings"))
@@ -376,6 +385,27 @@ class SettingsPanel {
 				} <span id="logDefault"></span></p>
 			</div>
 		</section>
+		<section class="page" id="page-workspace">
+			<h2>${t(vscode.l10n.t("Workspace"))}</h2>
+			<p class="muted">${
+				t(vscode.l10n.t("Tasks for the folder you have open in VS Code."))
+			}</p>
+			<div class="field">
+				<div class="label">${t(vscode.l10n.t("Open folders"))}</div>
+				<p class="hint" id="workspaceState"></p>
+			</div>
+			<div class="field">
+				<div class="label">${t(vscode.l10n.t("Rainmeter tasks"))}</div>
+				<button type="button" class="btn" id="addTasks">${
+					t(vscode.l10n.t("Add Rainmeter tasks"))
+				}</button>
+				<p class="hint">${
+					t(vscode.l10n.t(
+						"Adds to .vscode/tasks.json: refresh the skin, refresh all skins, start, stop and restart Rainmeter, and open its Log window. Tasks already there are kept.",
+					))
+				}</p>
+			</div>
+		</section>
 	</main>
 </div>
 <script nonce="${nonce}">
@@ -397,6 +427,7 @@ class SettingsPanel {
 	document.querySelectorAll("[data-reset]").forEach((el) =>
 		el.addEventListener("click", () => post({ type: "reset", key: el.dataset.reset })));
 
+	$("addTasks").addEventListener("click", () => post({ type: "addTasks" }));
 	$("autoRefreshOnSave").addEventListener("change", (e) =>
 		post({ type: "set", key: "autoRefreshOnSave", value: e.target.checked }));
 	$("refreshMode").addEventListener("change", (e) =>
@@ -413,6 +444,10 @@ class SettingsPanel {
 		$("rainmeterPath").value = s.rainmeterPath;
 		$("logPath").value = s.logPath;
 		$("logPath").placeholder = message.defaults.logPath;
+		$("addTasks").disabled = message.workspace.length === 0;
+		$("workspaceState").textContent = message.workspace.length === 0
+			? ${JSON.stringify(vscode.l10n.t("No folder is open."))}
+			: message.workspace.join(", ");
 		$("logDefault").textContent = message.defaults.logPath ? "(" + message.defaults.logPath + ")" : "";
 	});
 

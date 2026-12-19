@@ -375,7 +375,7 @@ function ensureStarted(context: vscode.ExtensionContext): void {
 		return;
 	}
 
-	channel = vscode.window.createOutputChannel("Rainmeter Logs");
+	channel = vscode.window.createOutputChannel("Rainmeter Logs", "rainmeter-log");
 	context.subscriptions.push(
 		vscode.workspace.onDidChangeConfiguration((event) => {
 			if (channel && affectsSetting(event, "logPath")) {

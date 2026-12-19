@@ -632,6 +632,65 @@ function definitionLink(def: VariableDef): string {
 }
 
 /**
+ * Wraps text in an inline code span, choosing a fence that the text cannot close.
+ *
+ * @param text Text to wrap.
+ * @returns Markdown inline code.
+ */
+function inlineCode(text: string): string {
+	const runs = text.match(/`+/g) ?? [];
+	const longest = runs.reduce((max, run) => Math.max(max, run.length), 0);
+	const fence = "`".repeat(longest + 1);
+	const pad = text.startsWith("`") || text.endsWith("`") ? " " : "";
+	return `${fence}${pad}${text}${pad}${fence}`;
+}
+
+/**
+ * Returns the kind of filesystem entry an absolute path points to.
+ *
+ * @param value Candidate path, optionally quoted.
+ * @returns The cleaned path and its kind, or `undefined` when it is not an existing absolute path.
+ */
+function existingPath(value: string): { path: string; directory: boolean } | undefined {
+	const cleaned = value.trim().replace(/^"(.*)"$/, "$1");
+	if (cleaned === "" || cleaned.includes("#") || !path.isAbsolute(cleaned)) {
+		return undefined;
+	}
+	try {
+		return { path: cleaned, directory: fs.statSync(cleaned).isDirectory() };
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Appends a variable value as plain inline code instead of highlighted syntax.
+ *
+ * Existing files become links that open them, existing folders become links
+ * that reveal them in the file manager.
+ *
+ * @param md Markdown string to append to.
+ * @param value Value to show.
+ * @returns The same markdown string.
+ */
+export function appendValue(md: vscode.MarkdownString, value: string): vscode.MarkdownString {
+	if (value === "") {
+		return md.appendMarkdown(`*${vscode.l10n.t("(empty)")}*\n\n`);
+	}
+	const target = existingPath(value);
+	if (!target) {
+		return md.appendMarkdown(`${inlineCode(value)}\n\n`);
+	}
+	const uri = vscode.Uri.file(target.path);
+	if (target.directory) {
+		const args = encodeURIComponent(JSON.stringify([uri]));
+		md.isTrusted = { enabledCommands: ["revealFileInOS"] };
+		return md.appendMarkdown(`[${inlineCode(value)}](command:revealFileInOS?${args})\n\n`);
+	}
+	return md.appendMarkdown(`[${inlineCode(value)}](${uri.toString()})\n\n`);
+}
+
+/**
  * Builds the hover of a variable reference.
  *
  * @param document Document under the cursor.
@@ -661,11 +720,11 @@ export function provideVariableHover(
 	if (effective) {
 		const expanded = expandValue(effective.value, index);
 		md.appendMarkdown(`**#${effective.name}#** — ${definitionLink(effective)}\n\n`);
-		md.appendMarkdown(vscode.l10n.t("Value:") + "\n");
-		md.appendCodeblock(effective.value === "" ? " " : effective.value, "rainmeter");
+		md.appendMarkdown(vscode.l10n.t("Value:") + "\n\n");
+		appendValue(md, effective.value);
 		if (expanded !== effective.value) {
-			md.appendMarkdown(vscode.l10n.t("Resolved:") + "\n");
-			md.appendCodeblock(expanded, "rainmeter");
+			md.appendMarkdown(vscode.l10n.t("Resolved:") + "\n\n");
+			appendValue(md, expanded);
 		}
 		const others = (index.all.get(key) ?? []).filter((def) => def !== effective);
 		if (others.length > 0) {
@@ -687,8 +746,8 @@ export function provideVariableHover(
 			md.appendMarkdown(description + "\n\n");
 		}
 		if (builtin.value !== undefined) {
-			md.appendMarkdown(vscode.l10n.t("Result:") + "\n");
-			md.appendCodeblock(builtin.value, "rainmeter");
+			md.appendMarkdown(vscode.l10n.t("Result:") + "\n\n");
+			appendValue(md, builtin.value);
 		}
 		if (builtin.note) {
 			md.appendMarkdown(builtin.note);
@@ -847,9 +906,9 @@ export function provideVariableCompletions(
 	for (const def of index.effective.values()) {
 		const item = new vscode.CompletionItem(def.name, vscode.CompletionItemKind.Variable);
 		item.detail = `${path.basename(def.file)}:${def.line + 1}`;
-		item.documentation = new vscode.MarkdownString().appendCodeblock(
-			expandValue(def.value, index) || " ",
-			"rainmeter",
+		item.documentation = appendValue(
+			new vscode.MarkdownString(),
+			expandValue(def.value, index),
 		);
 		item.sortText = `0${def.name}`;
 		add(item, def.name);
@@ -859,10 +918,7 @@ export function provideVariableCompletions(
 			const def = defs[0];
 			const item = new vscode.CompletionItem(def.name, vscode.CompletionItemKind.Variable);
 			item.detail = vscode.l10n.t("Other skin file: {0}", path.basename(def.file));
-			item.documentation = new vscode.MarkdownString().appendCodeblock(
-				def.value || " ",
-				"rainmeter",
-			);
+			item.documentation = appendValue(new vscode.MarkdownString(), def.value);
 			item.sortText = `1${def.name}`;
 			add(item, def.name);
 		}
