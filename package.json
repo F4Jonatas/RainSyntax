@@ -152,6 +152,112 @@
 					"type": "string",
 					"default": "",
 					"description": "%config.logPath.description%"
+				},
+				"rainSyntax.format.keyCase": {
+					"type": "string",
+					"default": "camelCase",
+					"enum": [
+						"preserve",
+						"camelCase",
+						"PascalCase",
+						"UPPERCASE",
+						"flatcase"
+					],
+					"description": "%config.format.keyCase.description%",
+					"enumDescriptions": [
+						"%config.format.case.preserve%",
+						"%config.format.case.camelCase%",
+						"%config.format.case.PascalCase%",
+						"%config.format.case.UPPERCASE%",
+						"%config.format.case.flatcase%"
+					],
+					"scope": "resource"
+				},
+				"rainSyntax.format.variableCase": {
+					"type": "string",
+					"default": "UPPERCASE",
+					"enum": [
+						"preserve",
+						"camelCase",
+						"PascalCase",
+						"UPPERCASE",
+						"flatcase"
+					],
+					"description": "%config.format.variableCase.description%",
+					"enumDescriptions": [
+						"%config.format.case.preserve%",
+						"%config.format.case.camelCase%",
+						"%config.format.case.PascalCase%",
+						"%config.format.case.UPPERCASE%",
+						"%config.format.case.flatcase%"
+					],
+					"scope": "resource"
+				},
+				"rainSyntax.format.sectionCase": {
+					"type": "string",
+					"default": "flatcase",
+					"enum": [
+						"preserve",
+						"camelCase",
+						"PascalCase",
+						"UPPERCASE",
+						"flatcase"
+					],
+					"description": "%config.format.sectionCase.description%",
+					"enumDescriptions": [
+						"%config.format.case.preserve%",
+						"%config.format.case.camelCase%",
+						"%config.format.case.PascalCase%",
+						"%config.format.case.UPPERCASE%",
+						"%config.format.case.flatcase%"
+					],
+					"scope": "resource"
+				},
+				"rainSyntax.format.indentKeys": {
+					"type": "boolean",
+					"default": true,
+					"description": "%config.format.indentKeys.description%",
+					"scope": "resource"
+				},
+				"rainSyntax.format.alignEquals": {
+					"type": "boolean",
+					"default": true,
+					"description": "%config.format.alignEquals.description%",
+					"scope": "resource"
+				},
+				"rainSyntax.format.alignScope": {
+					"type": "string",
+					"default": "section",
+					"enum": [
+						"section",
+						"block"
+					],
+					"description": "%config.format.alignScope.description%",
+					"enumDescriptions": [
+						"%config.format.alignScope.section%",
+						"%config.format.alignScope.block%"
+					],
+					"scope": "resource"
+				},
+				"rainSyntax.format.spaceAroundEquals": {
+					"type": "boolean",
+					"default": true,
+					"description": "%config.format.spaceAroundEquals.description%",
+					"scope": "resource"
+				},
+				"rainSyntax.format.formatFormulas": {
+					"type": "boolean",
+					"default": true,
+					"description": "%config.format.formatFormulas.description%",
+					"scope": "resource"
+				},
+				"rainSyntax.format.sectionSpacing": {
+					"type": "integer",
+					"default": 2,
+					"minimum": 0,
+					"maximum": 5,
+					"description": "%config.format.sectionSpacing.description%",
+					"scope": "resource"
 				}
 			}
 		},

@@ -37,5 +37,21 @@
 	"walkthrough.description": "What the extension can do for your Rainmeter skins, and what the log lines mean.",
 	"command.openWalkthrough.title": "Open RainSyntax Walkthrough",
 	"command.addTasks.title": "Add Rainmeter Tasks to the Workspace",
-	"command.currentConfig.title": "Get the Rainmeter config of the active file"
+	"command.currentConfig.title": "Get the Rainmeter config of the active file",
+	"config.format.keyCase.description": "Letter case of the options (keys) inside sections. Only the case changes; names with `_` or `-` are never renamed.",
+	"config.format.variableCase.description": "Letter case of the variable names inside [Variables].",
+	"config.format.sectionCase.description": "Letter case of the section names.",
+	"config.format.case.preserve": "Keep the case as written.",
+	"config.format.case.camelCase": "myOption",
+	"config.format.case.PascalCase": "MyOption",
+	"config.format.case.UPPERCASE": "MYOPTION",
+	"config.format.case.flatcase": "myoption",
+	"config.format.indentKeys.description": "Indent the keys of each section (and the comments inside it).",
+	"config.format.alignEquals.description": "Align the = signs and the values of the keys of a section.",
+	"config.format.alignScope.description": "Where the = signs are aligned.",
+	"config.format.alignScope.section": "Every key of a section is aligned together.",
+	"config.format.alignScope.block": "Only consecutive keys are aligned; a blank line or a comment starts a new block.",
+	"config.format.spaceAroundEquals.description": "Put a space on each side of the = sign.",
+	"config.format.formatFormulas.description": "Add spaces inside the parentheses of formulas and around their operators, such as ( 7.8 * #Scale# ).",
+	"config.format.sectionSpacing.description": "Blank lines between sections."
 }

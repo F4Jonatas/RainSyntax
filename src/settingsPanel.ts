@@ -37,7 +37,17 @@ import {
 	SettingKey,
 	updateSetting,
 } from "./config";
-import { ADD_TASKS_COMMAND } from "./tasks";
+import { CaseStyle } from "./formatter";
+import { ADD_TASKS_COMMAND, FAST_TASKS_ID } from "./tasks";
+
+/** Case styles offered by the format page. */
+const CASE_STYLES: readonly CaseStyle[] = [
+	"preserve",
+	"camelCase",
+	"PascalCase",
+	"UPPERCASE",
+	"flatcase",
+];
 
 /** Identifier of the webview panel. */
 const PANEL_TYPE = "rainSyntax.settings";
@@ -49,7 +59,8 @@ type PageMessage =
 	| { type: "browse"; key: "rainmeterPath" | "logPath" }
 	| { type: "reset"; key: "rainmeterPath" | "logPath" }
 	| { type: "openVsCodeSettings" }
-	| { type: "addTasks" };
+	| { type: "addTasks" }
+	| { type: "installFastTasks" };
 
 /** Settings page, shown in a single editor tab. */
 class SettingsPanel {
@@ -90,6 +101,7 @@ class SettingsPanel {
 				void this.handle(message);
 			}),
 			vscode.workspace.onDidChangeWorkspaceFolders(() => this.postState()),
+			vscode.extensions.onDidChange(() => this.postState()),
 			vscode.workspace.onDidChangeConfiguration((event) => {
 				if (affectsSetting(event)) {
 					this.postState();
@@ -110,6 +122,7 @@ class SettingsPanel {
 		void this.panel.webview.postMessage({
 			type: "state",
 			settings: readSettings(),
+			fastTasks: vscode.extensions.getExtension(FAST_TASKS_ID) !== undefined,
 			workspace: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.name),
 			defaults: {
 				rainmeterPath: DEFAULT_RAINMETER_PATH,
@@ -138,6 +151,12 @@ class SettingsPanel {
 				await vscode.workspace
 					.getConfiguration(CONFIG_SECTION)
 					.update(message.key, undefined, vscode.ConfigurationTarget.Global);
+				break;
+			case "installFastTasks":
+				await vscode.commands.executeCommand(
+					"workbench.extensions.installExtension",
+					FAST_TASKS_ID,
+				);
 				break;
 			case "addTasks":
 				await vscode.commands.executeCommand(ADD_TASKS_COMMAND);
@@ -177,6 +196,34 @@ class SettingsPanel {
 			case "logPath":
 				if (typeof value === "string") {
 					await updateSetting(key, value.trim());
+				}
+				break;
+			case "format.keyCase":
+			case "format.variableCase":
+			case "format.sectionCase":
+				if (CASE_STYLES.includes(value as CaseStyle)) {
+					await updateSetting(key, value as CaseStyle);
+				}
+				break;
+			case "format.alignScope":
+				if (value === "section" || value === "block") {
+					await updateSetting(key, value);
+				}
+				break;
+			case "format.indentKeys":
+			case "format.alignEquals":
+			case "format.spaceAroundEquals":
+			case "format.formatFormulas":
+				if (typeof value === "boolean") {
+					await updateSetting(key, value);
+				}
+				break;
+			case "format.sectionSpacing":
+				if (
+					typeof value === "number" && Number.isInteger(value) && value >= 0
+					&& value <= 5
+				) {
+					await updateSetting(key, value);
 				}
 				break;
 		}
@@ -278,7 +325,7 @@ class SettingsPanel {
 	.check { display: flex; align-items: center; gap: 8px; }
 	.check input { margin: 0; }
 	.row { display: flex; gap: 8px; }
-	input[type="text"], select {
+	input[type="text"], input[type="number"], select {
 		width: 100%;
 		padding: 5px 8px;
 		color: var(--vscode-input-foreground);
@@ -287,7 +334,7 @@ class SettingsPanel {
 		border-radius: 2px;
 		font: inherit;
 	}
-	input[type="text"]:focus, select:focus {
+	input[type="text"]:focus, input[type="number"]:focus, select:focus {
 		outline: 1px solid var(--vscode-focusBorder);
 		outline-offset: -1px;
 	}
@@ -314,6 +361,7 @@ class SettingsPanel {
 		}</button>
 		<button type="button" data-page="rainmeter">${t(vscode.l10n.t("Rainmeter"))}</button>
 		<button type="button" data-page="logs">${t(vscode.l10n.t("Logs"))}</button>
+		<button type="button" data-page="format">${t(vscode.l10n.t("Format"))}</button>
 		<button type="button" data-page="workspace">${t(vscode.l10n.t("Workspace"))}</button>
 		<div class="nav-title">${t(vscode.l10n.t("Help"))}</div>
 		<button type="button" id="openVsCodeSettings">${
@@ -385,6 +433,78 @@ class SettingsPanel {
 				} <span id="logDefault"></span></p>
 			</div>
 		</section>
+		<section class="page" id="page-format">
+			<h2>${t(vscode.l10n.t("Format"))}</h2>
+			<p class="muted">${t(vscode.l10n.t("How .ini, .inc and .nek files are formatted."))}</p>
+			${
+				caseField(
+					"format.keyCase",
+					vscode.l10n.t("Options (keys)"),
+					vscode.l10n.t(
+						"Only the case changes. Names with _ or - are never renamed, because Rainmeter sees them as different names.",
+					),
+				)
+			}
+			${
+				caseField(
+					"format.variableCase",
+					vscode.l10n.t("Variables"),
+					vscode.l10n.t(
+						"Names inside [Variables]. References such as #Name# are not changed.",
+					),
+				)
+			}
+			${
+				caseField(
+					"format.sectionCase",
+					vscode.l10n.t("Sections"),
+					vscode.l10n.t("Names between brackets, such as [MeterName]."),
+				)
+			}
+			${
+				checkField(
+					"format.indentKeys",
+					vscode.l10n.t("Indent the keys of each section"),
+					vscode.l10n.t("Uses the indentation of the editor (tabs or spaces)."),
+				)
+			}
+			${
+				checkField(
+					"format.alignEquals",
+					vscode.l10n.t("Align the = signs and the values"),
+					"",
+				)
+			}
+			<div class="field">
+				<label for="format.alignScope">${t(vscode.l10n.t("Alignment scope"))}</label>
+				<select id="format.alignScope">
+					<option value="section">${t(vscode.l10n.t("Whole section"))}</option>
+					<option value="block">${t(vscode.l10n.t("Block of consecutive keys"))}</option>
+				</select>
+			</div>
+			${
+				checkField(
+					"format.spaceAroundEquals",
+					vscode.l10n.t("Space on each side of the ="),
+					"",
+				)
+			}
+			${
+				checkField(
+					"format.formatFormulas",
+					vscode.l10n.t("Space the formulas"),
+					vscode.l10n.t(
+						"Writes ( 7.8 * #Scale# ) instead of (7.8*#Scale#). Only values that are entirely a formula are changed.",
+					),
+				)
+			}
+			<div class="field">
+				<label for="format.sectionSpacing">${
+					t(vscode.l10n.t("Blank lines between sections"))
+				}</label>
+				<input type="number" id="format.sectionSpacing" min="0" max="5" step="1">
+			</div>
+		</section>
 		<section class="page" id="page-workspace">
 			<h2>${t(vscode.l10n.t("Workspace"))}</h2>
 			<p class="muted">${
@@ -402,6 +522,17 @@ class SettingsPanel {
 				<p class="hint">${
 					t(vscode.l10n.t(
 						"Adds to .vscode/tasks.json: refresh the skin, refresh all skins, start, stop and restart Rainmeter, and open its Log window. Tasks already there are kept.",
+					))
+				}</p>
+			</div>
+			<div class="field">
+				<div class="label">Fast Tasks</div>
+				<button type="button" class="btn" id="installFastTasks">${
+					t(vscode.l10n.t("Install Fast Tasks"))
+				}</button>
+				<p class="hint">${
+					t(vscode.l10n.t(
+						"Recommended: shows these tasks as a tree with icons, colors and groups. It is also added to .vscode/extensions.json.",
 					))
 				}</p>
 			</div>
@@ -427,6 +558,15 @@ class SettingsPanel {
 	document.querySelectorAll("[data-reset]").forEach((el) =>
 		el.addEventListener("click", () => post({ type: "reset", key: el.dataset.reset })));
 
+	const FORMAT_SELECTS = ["format.keyCase", "format.variableCase", "format.sectionCase", "format.alignScope"];
+	const FORMAT_CHECKS = ["format.indentKeys", "format.alignEquals", "format.spaceAroundEquals", "format.formatFormulas"];
+	FORMAT_SELECTS.forEach((key) =>
+		$(key).addEventListener("change", (e) => post({ type: "set", key: key, value: e.target.value })));
+	FORMAT_CHECKS.forEach((key) =>
+		$(key).addEventListener("change", (e) => post({ type: "set", key: key, value: e.target.checked })));
+	$("format.sectionSpacing").addEventListener("change", (e) =>
+		post({ type: "set", key: "format.sectionSpacing", value: Number(e.target.value) }));
+	$("installFastTasks").addEventListener("click", () => post({ type: "installFastTasks" }));
 	$("addTasks").addEventListener("click", () => post({ type: "addTasks" }));
 	$("autoRefreshOnSave").addEventListener("change", (e) =>
 		post({ type: "set", key: "autoRefreshOnSave", value: e.target.checked }));
@@ -444,7 +584,14 @@ class SettingsPanel {
 		$("rainmeterPath").value = s.rainmeterPath;
 		$("logPath").value = s.logPath;
 		$("logPath").placeholder = message.defaults.logPath;
+		FORMAT_SELECTS.forEach((key) => { $(key).value = s[key]; });
+		FORMAT_CHECKS.forEach((key) => { $(key).checked = s[key]; });
+		$("format.sectionSpacing").value = s["format.sectionSpacing"];
 		$("addTasks").disabled = message.workspace.length === 0;
+		$("installFastTasks").disabled = message.fastTasks;
+		$("installFastTasks").textContent = message.fastTasks ? ${
+			JSON.stringify(vscode.l10n.t("Fast Tasks is installed"))
+		} : ${JSON.stringify(vscode.l10n.t("Install Fast Tasks"))};
 		$("workspaceState").textContent = message.workspace.length === 0
 			? ${JSON.stringify(vscode.l10n.t("No folder is open."))}
 			: message.workspace.join(", ");
@@ -458,6 +605,42 @@ class SettingsPanel {
 </body>
 </html>`;
 	}
+}
+
+/**
+ * Builds the select of a letter case setting.
+ *
+ * @param id Setting name, also used as the element id.
+ * @param label Visible label.
+ * @param hint Help text under the field.
+ * @returns HTML of the field.
+ */
+function caseField(id: string, label: string, hint: string): string {
+	const options = CASE_STYLES.map((style) => {
+		const text = style === "preserve" ? vscode.l10n.t("Keep as written") : style;
+		return `<option value="${style}">${escapeHtml(text)}</option>`;
+	}).join("");
+	return `<div class="field">
+				<label for="${id}">${escapeHtml(label)}</label>
+				<select id="${id}">${options}</select>
+				<p class="hint">${escapeHtml(hint)}</p>
+			</div>`;
+}
+
+/**
+ * Builds the checkbox of a boolean setting.
+ *
+ * @param id Setting name, also used as the element id.
+ * @param label Visible label.
+ * @param hint Help text under the field; omitted when empty.
+ * @returns HTML of the field.
+ */
+function checkField(id: string, label: string, hint: string): string {
+	return `<div class="field">
+				<label class="check"><input type="checkbox" id="${id}"> ${
+					escapeHtml(label)
+				}</label>${hint ? `\n\t\t\t\t<p class="hint">${escapeHtml(hint)}</p>` : ""}
+			</div>`;
 }
 
 /**

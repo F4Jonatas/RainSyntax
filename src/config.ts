@@ -22,6 +22,7 @@
 
 import * as path from "path";
 import * as vscode from "vscode";
+import { AlignScope, CaseStyle, DEFAULT_FORMAT_OPTIONS, FormatOptions } from "./formatter";
 
 /** Configuration section that holds every extension setting. */
 export const CONFIG_SECTION = "rainSyntax";
@@ -38,6 +39,15 @@ export interface SettingsValues {
 	refreshMode: RefreshMode;
 	rainmeterPath: string;
 	logPath: string;
+	"format.keyCase": CaseStyle;
+	"format.variableCase": CaseStyle;
+	"format.sectionCase": CaseStyle;
+	"format.indentKeys": boolean;
+	"format.alignEquals": boolean;
+	"format.alignScope": AlignScope;
+	"format.spaceAroundEquals": boolean;
+	"format.formatFormulas": boolean;
+	"format.sectionSpacing": number;
 }
 
 /** Name of a setting. */
@@ -55,6 +65,50 @@ export function readSettings(): SettingsValues {
 		refreshMode: config.get<RefreshMode>("refreshMode", "all"),
 		rainmeterPath: config.get<string>("rainmeterPath", DEFAULT_RAINMETER_PATH),
 		logPath: config.get<string>("logPath", ""),
+		"format.keyCase": config.get("format.keyCase", DEFAULT_FORMAT_OPTIONS.keyCase),
+		"format.variableCase": config.get(
+			"format.variableCase",
+			DEFAULT_FORMAT_OPTIONS.variableCase,
+		),
+		"format.sectionCase": config.get("format.sectionCase", DEFAULT_FORMAT_OPTIONS.sectionCase),
+		"format.indentKeys": config.get("format.indentKeys", DEFAULT_FORMAT_OPTIONS.indentKeys),
+		"format.alignEquals": config.get("format.alignEquals", DEFAULT_FORMAT_OPTIONS.alignEquals),
+		"format.alignScope": config.get("format.alignScope", DEFAULT_FORMAT_OPTIONS.alignScope),
+		"format.spaceAroundEquals": config.get(
+			"format.spaceAroundEquals",
+			DEFAULT_FORMAT_OPTIONS.spaceAroundEquals,
+		),
+		"format.formatFormulas": config.get(
+			"format.formatFormulas",
+			DEFAULT_FORMAT_OPTIONS.formatFormulas,
+		),
+		"format.sectionSpacing": config.get(
+			"format.sectionSpacing",
+			DEFAULT_FORMAT_OPTIONS.sectionSpacing,
+		),
+	};
+}
+
+/**
+ * Reads the formatter settings.
+ *
+ * @param editorOptions Indentation chosen in the editor; tabs are used when omitted.
+ * @returns Options for the formatter.
+ */
+export function readFormatOptions(editorOptions?: vscode.FormattingOptions): FormatOptions {
+	const settings = readSettings();
+	const spaces = editorOptions?.insertSpaces === true;
+	return {
+		keyCase: settings["format.keyCase"],
+		variableCase: settings["format.variableCase"],
+		sectionCase: settings["format.sectionCase"],
+		indentKeys: settings["format.indentKeys"],
+		indent: spaces ? " ".repeat(editorOptions?.tabSize ?? 4) : "\t",
+		alignEquals: settings["format.alignEquals"],
+		alignScope: settings["format.alignScope"],
+		spaceAroundEquals: settings["format.spaceAroundEquals"],
+		formatFormulas: settings["format.formatFormulas"],
+		sectionSpacing: settings["format.sectionSpacing"],
 	};
 }
 

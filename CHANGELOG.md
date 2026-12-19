@@ -9,11 +9,14 @@
  - Option data (descriptions, valid keys, values) in a single module shared by hover, completion and validation.
  - Completion fixes: correct values for `StringAlign`, `ImageCrop`, `Plugin`, `Measure` and others; `FontWeight` and `MouseActionCursor` now complete.
  - Validation fixes: case-insensitive duplicates, keys before `Meter=`, `.inc` files, validation on open, `MiddleMouse*` actions.
+ - Formatter rewritten: tab indent, aligned `=`, case styles for options, variables and sections, spaced formulas and two blank lines between sections; configurable in Settings > Format and `rainSyntax.format.*`.
+ - Tasks written to `tasks.json` are always in English.
  - Formatter keeps comments and blank lines; hover ignores `[!Bang]` and values; shape snippets and the comment grammar fixed.
  - Rainmeter Logs keeps the type and the time written by Rainmeter; crashes appear as `FATAL`.
  - Rainmeter Logs is colored again by its own language (`rainmeter-log`): types, times, URLs and quoted text.
  - Variable values in hovers, completions and the variables view are plain inline code; existing files and folders become links.
  - Workspace tasks: new command and Settings > Workspace page add Rainmeter tasks (refresh skin, refresh all, start, stop, restart, open Log window) to `.vscode/tasks.json`.
+ - Workspace tasks follow the Fast Tasks layout (icons, colors, groups, descriptions); Fast Tasks is recommended in Settings > Workspace and added to `.vscode/extensions.json`.
  - Outline starts collapsed for Rainmeter files (`outline.collapseItems` language default).
  - Outline lists the options of every section; added the "Get started" walkthrough; removed the status bar buttons.
  - `npm run package` writes the VSIX to `dist/` and removes `build/`.

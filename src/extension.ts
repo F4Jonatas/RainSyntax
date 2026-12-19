@@ -16,6 +16,7 @@ import * as vscode from "vscode";
 import { provideCompletionItems } from "./autocomplete";
 import { autoRefresh } from "./autorefresh";
 import { colorProvider, colorSelector } from "./colorFunctions";
+import { readFormatOptions } from "./config";
 import { provideDocumentSymbols } from "./documentSymbols";
 import { formatRainmeterFile } from "./formatter";
 import { createHoverProvider, describeBuiltinVariable } from "./hoverProvider";
@@ -43,11 +44,14 @@ const RAINMETER_FILES: vscode.DocumentSelector = { scheme: "file", language: "ra
  * @param document Document to format.
  * @returns Edit that replaces the full text with the formatted text.
  */
-function formatWholeDocument(document: vscode.TextDocument): vscode.TextEdit {
+function formatWholeDocument(
+	document: vscode.TextDocument,
+	editorOptions?: vscode.FormattingOptions,
+): vscode.TextEdit {
 	const fullText = document.getText();
 	return vscode.TextEdit.replace(
 		new vscode.Range(document.positionAt(0), document.positionAt(fullText.length)),
-		formatRainmeterFile(fullText),
+		formatRainmeterFile(fullText, readFormatOptions(editorOptions)),
 	);
 }
 
@@ -101,12 +105,17 @@ export function activate(context: vscode.ExtensionContext): void {
 			createFoldingProvider(),
 		),
 		vscode.languages.registerDocumentFormattingEditProvider(RAINMETER_FILES, {
-			provideDocumentFormattingEdits: (document) => [formatWholeDocument(document)],
+			provideDocumentFormattingEdits: (document, options) => [
+				formatWholeDocument(document, options),
+			],
 		}),
 		vscode.commands.registerCommand("rainSyntax.formatRainmeterFile", () => {
 			const editor = vscode.window.activeTextEditor;
 			if (editor) {
-				const edit = formatWholeDocument(editor.document);
+				const edit = formatWholeDocument(editor.document, {
+					insertSpaces: editor.options.insertSpaces === true,
+					tabSize: Number(editor.options.tabSize ?? 4),
+				});
 				void editor.edit((builder) => builder.replace(edit.range, edit.newText));
 			}
 		}),

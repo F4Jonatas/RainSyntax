@@ -37,5 +37,21 @@
 	"walkthrough.description": "O que a extensão faz pelas suas skins do Rainmeter e o que significam as linhas do log.",
 	"command.openWalkthrough.title": "Abrir os primeiros passos do RainSyntax",
 	"command.addTasks.title": "Adicionar tarefas do Rainmeter ao workspace",
-	"command.currentConfig.title": "Obter a config do Rainmeter do arquivo ativo"
+	"command.currentConfig.title": "Obter a config do Rainmeter do arquivo ativo",
+	"config.format.keyCase.description": "Caixa das opções (keys) dentro das seções. Só a caixa muda; nomes com `_` ou `-` nunca são renomeados.",
+	"config.format.variableCase.description": "Caixa dos nomes das variáveis dentro de [Variables].",
+	"config.format.sectionCase.description": "Caixa dos nomes das seções.",
+	"config.format.case.preserve": "Mantém a caixa como está escrita.",
+	"config.format.case.camelCase": "myOption",
+	"config.format.case.PascalCase": "MyOption",
+	"config.format.case.UPPERCASE": "MYOPTION",
+	"config.format.case.flatcase": "myoption",
+	"config.format.indentKeys.description": "Indenta as keys de cada seção (e os comentários dentro dela).",
+	"config.format.alignEquals.description": "Alinha os sinais = e os valores das keys de uma seção.",
+	"config.format.alignScope.description": "Onde os sinais = são alinhados.",
+	"config.format.alignScope.section": "Todas as keys da seção são alinhadas juntas.",
+	"config.format.alignScope.block": "Só keys consecutivas são alinhadas; linha em branco ou comentário começa um novo bloco.",
+	"config.format.spaceAroundEquals.description": "Coloca um espaço de cada lado do sinal =.",
+	"config.format.formatFormulas.description": "Adiciona espaços dentro dos parênteses das fórmulas e em volta dos operadores, como ( 7.8 * #Scale# ).",
+	"config.format.sectionSpacing.description": "Linhas em branco entre as seções."
 }

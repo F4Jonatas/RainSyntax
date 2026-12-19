@@ -38,73 +38,136 @@ export const ADD_TASKS_COMMAND = "rainSyntax.addTasks";
 /** Executable placeholder resolved by VS Code when the task runs. */
 const EXE = "${config:rainSyntax.rainmeterPath}";
 
+/** Id of the extension that shows the tasks as a tree, with icons, colors and groups. */
+export const FAST_TASKS_ID = "batyan-soft.fast-tasks";
+
+/** Look of a task in the Fast Tasks tree. */
+interface TaskStyle {
+	/** Codicon id. */
+	icon: string;
+	/** Theme color id. */
+	color: string;
+	/** Folder of the tree that holds the task. */
+	group: string;
+	/** What the task does, shown by VS Code when picking a task. */
+	detail: string;
+}
+
 /** Shape of a task written to `tasks.json`. */
 interface TaskEntry {
 	label: string;
+	detail: string;
 	type: "process";
 	command: string;
 	args: string[];
 	problemMatcher: never[];
 	presentation: { reveal: "silent" | "never"; clear: boolean };
-	icon: { id: string };
+	icon: { id: string; color: string };
+	view: { parentLabel: string };
 }
 
 /**
  * Builds a task that runs the Rainmeter executable with arguments.
  *
  * @param label Task name.
- * @param icon Codicon id.
+ * @param style Look and description of the task.
  * @param args Arguments for Rainmeter.exe.
  * @returns The task entry.
  */
-function rainmeterTask(label: string, icon: string, args: string[]): TaskEntry {
-	return {
-		label,
-		type: "process",
-		command: EXE,
-		args,
-		problemMatcher: [],
-		presentation: { reveal: "silent", clear: true },
-		icon: { id: icon },
-	};
+function rainmeterTask(label: string, style: TaskStyle, args: string[]): TaskEntry {
+	return buildTask(label, style, EXE, args);
 }
 
 /**
  * Builds a task that runs a PowerShell command.
  *
  * @param label Task name.
- * @param icon Codicon id.
+ * @param style Look and description of the task.
  * @param script PowerShell script.
  * @returns The task entry.
  */
-function powershellTask(label: string, icon: string, script: string): TaskEntry {
+function powershellTask(label: string, style: TaskStyle, script: string): TaskEntry {
+	return buildTask(label, style, "powershell", ["-NoProfile", "-Command", script]);
+}
+
+/**
+ * Builds a task entry.
+ *
+ * @param label Task name.
+ * @param style Look and description of the task.
+ * @param command Program to run.
+ * @param args Arguments of the program.
+ * @returns The task entry.
+ */
+function buildTask(label: string, style: TaskStyle, command: string, args: string[]): TaskEntry {
 	return {
 		label,
+		detail: style.detail,
 		type: "process",
-		command: "powershell",
-		args: ["-NoProfile", "-Command", script],
+		command,
+		args,
 		problemMatcher: [],
 		presentation: { reveal: "silent", clear: true },
-		icon: { id: icon },
+		icon: { id: style.icon, color: style.color },
+		view: { parentLabel: style.group },
 	};
 }
 
-/** Tasks added to the workspace. */
-export const RAINMETER_TASKS: readonly TaskEntry[] = [
-	rainmeterTask("Rainmeter: Refresh skin", "refresh", [
-		"!Refresh",
-		`\${command:${CURRENT_CONFIG_COMMAND}}`,
-	]),
-	rainmeterTask("Rainmeter: Refresh all skins", "sync", ["!RefreshApp"]),
-	powershellTask(
-		"Rainmeter: Restart Rainmeter",
-		"debug-restart",
-		`& '${EXE}' !Quit; Start-Sleep -Seconds 2; Start-Process -FilePath '${EXE}'`,
-	),
-	powershellTask("Rainmeter: Start Rainmeter", "play", `Start-Process -FilePath '${EXE}'`),
-	rainmeterTask("Rainmeter: Stop Rainmeter", "debug-stop", ["!Quit"]),
-	rainmeterTask("Rainmeter: Open log window", "output", ["!About", "Log"]),
-];
+/**
+ * Lists the tasks added to the workspace.
+ *
+ * Everything written to `tasks.json` is in English, so a task is recognized
+ * when the command runs again.
+ *
+ * @returns The tasks.
+ */
+export function rainmeterTasks(): TaskEntry[] {
+	const skins = "Rainmeter: Skins";
+	const app = "Rainmeter: Application";
+	const debug = "Rainmeter: Debug";
+	return [
+		rainmeterTask("Rainmeter: Refresh skin", {
+			icon: "refresh",
+			color: "charts.blue",
+			group: skins,
+			detail: "Refreshes the skin of the active file (!Refresh).",
+		}, ["!Refresh", `\${command:${CURRENT_CONFIG_COMMAND}}`]),
+		rainmeterTask("Rainmeter: Refresh all skins", {
+			icon: "sync",
+			color: "charts.blue",
+			group: skins,
+			detail: "Refreshes every skin and rescans the Skins folder (!RefreshApp).",
+		}, ["!RefreshApp"]),
+		powershellTask(
+			"Rainmeter: Restart Rainmeter",
+			{
+				icon: "debug-restart",
+				color: "charts.orange",
+				group: app,
+				detail: "Quits Rainmeter, waits two seconds and starts it again.",
+			},
+			`& '${EXE}' !Quit; Start-Sleep -Seconds 2; Start-Process -FilePath '${EXE}'`,
+		),
+		powershellTask("Rainmeter: Start Rainmeter", {
+			icon: "play",
+			color: "charts.green",
+			group: app,
+			detail: "Starts the Rainmeter process.",
+		}, `Start-Process -FilePath '${EXE}'`),
+		rainmeterTask("Rainmeter: Stop Rainmeter", {
+			icon: "debug-stop",
+			color: "charts.red",
+			group: app,
+			detail: "Quits the Rainmeter process (!Quit).",
+		}, ["!Quit"]),
+		rainmeterTask("Rainmeter: Open log window", {
+			icon: "output",
+			color: "charts.purple",
+			group: debug,
+			detail: "Opens the Log tab of the Rainmeter Debug window.",
+		}, ["!About", "Log"]),
+	];
+}
 
 /**
  * Tells whether a workspace folder is open.
@@ -166,7 +229,7 @@ export function mergeTasks(
 	text: string | undefined,
 ): { text: string; added: string[] } | undefined {
 	const existing = text ?? "";
-	const missing = RAINMETER_TASKS.filter((task) =>
+	const missing = rainmeterTasks().filter((task) =>
 		!existing.includes(JSON.stringify(task.label))
 	);
 	const entries = missing.map((task) => indent(JSON.stringify(task, null, "\t"), 2));
@@ -192,6 +255,43 @@ export function mergeTasks(
 }
 
 /**
+ * Adds the Fast Tasks extension to the text of an `extensions.json` file.
+ *
+ * The file is edited as text so comments and formatting are kept.
+ *
+ * @param text Current content, or `undefined` when the file does not exist.
+ * @returns The new content, the same text when the extension is already listed, or `undefined` when the file has no `recommendations` array.
+ */
+export function mergeRecommendation(text: string | undefined): string | undefined {
+	if (text === undefined) {
+		return `{\n\t"recommendations": [\n\t\t"${FAST_TASKS_ID}"\n\t]\n}\n`;
+	}
+	if (text.includes(`"${FAST_TASKS_ID}"`)) {
+		return text;
+	}
+	const open = /"recommendations"\s*:\s*\[/.exec(text);
+	if (!open) {
+		return undefined;
+	}
+	const at = open.index + open[0].length;
+	return `${text.slice(0, at)}\n\t\t"${FAST_TASKS_ID}",${text.slice(at)}`;
+}
+
+/**
+ * Reads a text file of the workspace.
+ *
+ * @param file File to read.
+ * @returns The text, or `undefined` when the file does not exist.
+ */
+async function readText(file: vscode.Uri): Promise<string | undefined> {
+	try {
+		return new TextDecoder().decode(await vscode.workspace.fs.readFile(file));
+	} catch {
+		return undefined;
+	}
+}
+
+/**
  * Chooses the workspace folder that receives the tasks.
  *
  * @returns The folder, or `undefined` when none is open or the pick was cancelled.
@@ -204,6 +304,21 @@ async function pickFolder(): Promise<vscode.WorkspaceFolder | undefined> {
 	return vscode.window.showWorkspaceFolderPick({
 		placeHolder: vscode.l10n.t("Choose the folder that receives the Rainmeter tasks"),
 	});
+}
+
+/**
+ * Lists Fast Tasks in `.vscode/extensions.json` of a workspace folder.
+ *
+ * @param folder Workspace folder.
+ * @returns Promise that resolves when the file is up to date.
+ */
+async function recommendFastTasks(folder: vscode.WorkspaceFolder): Promise<void> {
+	const file = vscode.Uri.joinPath(folder.uri, ".vscode", "extensions.json");
+	const current = await readText(file);
+	const updated = mergeRecommendation(current);
+	if (updated !== undefined && updated !== current) {
+		await vscode.workspace.fs.writeFile(file, new TextEncoder().encode(updated));
+	}
 }
 
 /**
@@ -229,14 +344,7 @@ async function addTasks(): Promise<void> {
 	}
 
 	const file = vscode.Uri.joinPath(folder.uri, ".vscode", "tasks.json");
-	let current: string | undefined;
-	try {
-		current = new TextDecoder().decode(await vscode.workspace.fs.readFile(file));
-	} catch {
-		current = undefined;
-	}
-
-	const merged = mergeTasks(current);
+	const merged = mergeTasks(await readText(file));
 	const openFile = vscode.l10n.t("Open tasks.json");
 	if (!merged) {
 		const choice = await vscode.window.showErrorMessage(
@@ -248,14 +356,14 @@ async function addTasks(): Promise<void> {
 		}
 		return;
 	}
+	await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(folder.uri, ".vscode"));
+	await recommendFastTasks(folder);
 	if (merged.added.length === 0) {
 		void vscode.window.showInformationMessage(
 			vscode.l10n.t("The Rainmeter tasks are already in tasks.json."),
 		);
 		return;
 	}
-
-	await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(folder.uri, ".vscode"));
 	await vscode.workspace.fs.writeFile(file, new TextEncoder().encode(merged.text));
 	const choice = await vscode.window.showInformationMessage(
 		vscode.l10n.t(
